@@ -1,0 +1,19 @@
+# e-KSCG Tracker – Docker Compose za server na kome već rade drugi sajtovi.
+# Aplikacija sluša SAMO lokalno (127.0.0.1:3087) i ne zauzima portove 80/443.
+# Domen i HTTPS obezbjeđuje postojeći web server (nginx / Apache / panel) – vidi UPUTSTVO.md.
+# Prije pokretanja zamijenite vrijednosti označene sa  <<<
+services:
+  tracker:
+    image: ghcr.io/lazaritslap/e-kscg-tracker:latest
+    container_name: ekscg-tracker
+    restart: unless-stopped
+    environment:
+      ADMIN_USER: "admin"                       # <<< prvi administrator (koristi se samo dok korisnika nema)
+      ADMIN_PASSWORD: "PROMIJENITE-ovu-lozinku" # <<< najmanje 10 znakova; poslije prve prijave promijenite je u aplikaciji
+    ports:
+      - "127.0.0.1:3087:3080"                   # ako je 3087 zauzet, promijenite samo prvi broj
+    volumes:
+      - tracker-data:/app/data
+
+volumes:
+  tracker-data:

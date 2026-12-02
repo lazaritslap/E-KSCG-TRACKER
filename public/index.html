@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="sr-ME">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#f0f5f9"><link rel="apple-touch-icon" href="/icon-192.png"><title>e-KSCG Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: calm, the same room as the e-KSCG platform the team already uses every day
+   IDEA the platform's own admin shell: white floating sidebar, soft grey-blue ground, rounded white cards
+   PICTURE the realisation dial and phase bars, then status band and the basis-of-work card
+   COLOUR ground #f0f5f9, white cards, ink #111c2d, platform blue #0085db, peach accent #fb977d, green #0f7e29, red #f93b3b
+   TYPE Plus Jakarta Sans, as on e-kscg.me
+   LAYOUT floating white sidebar left with grouped sections; phone: bottom tab bar, panels stack */
+:root{color-scheme:light dark;
+--bg:light-dark(#f0f5f9,#151b26);--card:light-dark(#ffffff,#1e2633);--line:light-dark(#e5eaef,#2d3748);
+--ink:light-dark(#111c2d,#e8edf3);--mute:light-dark(#5a6a85,#9aa8bb);--pri:light-dark(#0085db,#3aa9f0);--pril:light-dark(#e5f3fb,#16314a);
+--acc:#fb977d;--accl:light-dark(#fdede8,#3a2620);--ok:light-dark(#0f7e29,#43c46a);--okl:light-dark(#e6f4ea,#173322);--red:light-dark(#f93b3b,#ff6b6b);--redl:light-dark(#fdeaea,#3a1d1d);
+--warn:light-dark(#b7791f,#f0c36b);--soft:light-dark(#eef3f7,#232d3c);--mark:var(--pri);
+--sh:0 0 2px 0 rgba(145,158,171,.3),0 12px 24px -4px rgba(145,158,171,.12);--shs:0 2px 6px rgba(37,83,185,.1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+h1,h2,h3{font-family:inherit;margin:0;letter-spacing:-.01em;font-weight:700}
+.app{display:grid;grid-template-columns:270px minmax(0,1fr);height:100%;gap:0}
+.rail{background:var(--card);margin:16px 0 16px 16px;border-radius:18px;box-shadow:var(--shs);display:flex;flex-direction:column;padding:20px 16px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;font-size:19px;font-weight:800;color:var(--ink)}
+.brand svg{flex:none}
+.brand small{display:block;font-size:12.5px;font-weight:500;color:var(--mute)}
+.grp{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.06em;padding:16px 12px 6px;text-transform:uppercase}
+.rail button{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);text-align:left;padding:10px 14px;border-radius:9px;font-weight:500;min-height:44px;width:100%;font-size:14.5px}
+.rail button svg{flex:none;color:var(--mute)}
+.rail button:hover{background:var(--soft)}
+.rail button.on{background:var(--accl);color:var(--ink);font-weight:600}
+.rail button.on svg{color:var(--acc)}
+.rail button .n{margin-left:auto;font-size:12px;font-weight:700;background:var(--pril);color:var(--pri);padding:1px 8px;border-radius:999px}
+.sync{margin-top:auto;font-size:13px;color:var(--mute);padding:14px;line-height:1.45;background:var(--pril);border-radius:14px}
+.sync b{color:var(--ink);font-weight:700}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#a7b3c2}
+.dot.live{background:#13c26b}.dot.err{background:var(--red)}
+main{overflow-y:auto;padding:16px clamp(14px,2vw,24px) 40px}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:var(--card);border-radius:18px;box-shadow:var(--shs);padding:16px 22px}
+.head h1{font-size:clamp(20px,2vw,25px);line-height:1.2}
+.head p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.banner{background:var(--card);border-left:4px solid var(--acc);padding:12px 16px;border-radius:12px;font-size:14px;box-shadow:var(--sh)}
+.banner.err{border-left-color:var(--red)}
+.card{background:var(--card);border-radius:18px;padding:20px 22px;box-shadow:var(--sh)}
+.card h3{font-size:16px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card h3 .sub{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--mute)}
+.grid{display:grid;gap:20px}
+.g-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr)}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.kpi{background:var(--card);border:0;border-radius:18px;padding:18px;text-align:left;box-shadow:var(--sh);display:flex;flex-direction:column;gap:4px;position:relative;transition:transform .15s}
+button.kpi:hover{transform:translateY(-2px)}
+.kpi::before{content:"";width:38px;height:38px;border-radius:10px;background:var(--pril);margin-bottom:8px}
+.kpi::after{content:"";position:absolute;left:31px;top:31px;width:12px;height:12px;border-radius:50%;background:var(--pri)}
+.kpi.red::before{background:var(--redl)}.kpi.red::after{background:var(--red)}
+.kpi.warn::before{background:var(--accl)}.kpi.warn::after{background:var(--acc)}
+.kpi.green::before{background:var(--okl)}.kpi.green::after{background:var(--ok)}
+.kpi .v{font-size:clamp(20px,1.9vw,28px);white-space:nowrap;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi.red .v{color:var(--red)}
+.kpi .l{font-size:13px;color:var(--mute);line-height:1.3}
+.dial{display:flex;gap:20px;align-items:center}
+.dial svg{flex:none}
+.dial .big{font-size:42px;font-weight:800;line-height:1}
+.dial p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.ph{display:grid;grid-template-columns:130px minmax(0,1fr) 52px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ph:last-child{border-bottom:0}
+.ph b{font-size:14px}.ph small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
+.track{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;display:flex}
+.fill{height:100%;background:var(--pri);border-radius:4px}
+.ph .pc{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.band{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--soft);gap:3px}
+.band span{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:13.5px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.mx{width:100%;border-collapse:separate;border-spacing:5px;font-size:14px}
+.mx th{font-weight:600;color:var(--mute);font-size:12.5px;text-align:center}
+.mx th:first-child{text-align:left}
+.mx td{text-align:center;border-radius:8px;padding:8px 4px;font-variant-numeric:tabular-nums;font-weight:700}
+.mx td:first-child{text-align:left;font-weight:500;padding-left:0}
+.mx td button{border:0;background:none;width:100%;font-weight:700;padding:2px}
+.hb{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 34px;gap:12px;align-items:center;font-size:14px;padding:7px 0;border:0;background:none;width:100%;text-align:left}
+.hb:hover .hl{color:var(--pri)}
+.hl{line-height:1.3}.hl small{color:var(--mute);margin-right:6px;font-weight:600}
+.hb .bar{height:8px;background:var(--soft);border-radius:4px}
+.hb .bar span{display:block;height:100%;background:var(--pri);border-radius:4px}
+.hb .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.row{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:9px 2px;min-height:44px}
+.row:hover .rt{color:var(--pri)}
+.rid{font-weight:700;font-size:13px;color:var(--pri);flex:none;width:58px}
+.rt{flex:1;font-size:14px;line-height:1.3}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:7px;white-space:nowrap;border:1px solid transparent}
+.pri{display:inline-grid;place-items:center;height:24px;padding:0 9px;border-radius:7px;font-size:12px;font-weight:700;flex:none;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.pri.P0{background:var(--redl);color:var(--red)}.pri.P1{background:var(--accl);color:#d4613f}.pri.P2{background:var(--pril);color:var(--pri)}.pri.P3{background:var(--soft);color:var(--mute)}.pri.U{background:transparent;color:var(--mute);border:1px dashed var(--line)}
+.money .v{font-size:clamp(18px,1.7vw,23px);font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.money .l{font-size:13px;color:var(--mute)}
+.money{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:var(--card);box-shadow:var(--sh)}
+.seg button{border:0;background:none;padding:7px 14px;min-height:38px;font-weight:600;font-size:13.5px;border-radius:8px;color:var(--mute)}
+.seg button.on{background:var(--pri);color:#fff}
+.seg button:disabled{opacity:.5}
+select,input[type=search],input[type=text],input[type=date],input[type=number],textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:16px;min-height:44px}
+select:focus,input:focus,textarea:focus{border-color:var(--pri);outline:0;box-shadow:0 0 0 3px var(--pril)}
+input[type=search]{flex:1;min-width:200px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tblw{border-radius:18px;overflow-x:auto;background:var(--card);box-shadow:var(--sh)}
+.tbl th{text-align:left;font-size:13px;color:var(--ink);font-weight:700;padding:14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+@media (min-width:861px){.tbl td.c-t{min-width:280px}.tbl td{padding:12px 12px}}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover td{background:var(--soft)}
+.tbl .id{font-weight:700;color:var(--pri);white-space:nowrap}
+.mini{display:flex;align-items:center;gap:8px}
+.mini .track{width:60px;height:6px}
+.nw{white-space:nowrap}
+.mute{color:var(--mute)}
+.count{font-size:14px;color:var(--mute)}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.ov{position:fixed;inset:0;background:rgba(17,28,45,.35);z-index:20;display:flex;justify-content:flex-end}
+.drawer{background:var(--card);width:min(560px,100%);height:100%;overflow-y:auto;padding:24px 26px 30px;display:flex;flex-direction:column;gap:16px;box-shadow:-8px 0 30px rgba(17,28,45,.15);border-radius:18px 0 0 18px}
+.dh{display:flex;gap:12px;align-items:flex-start}
+.dh h2{font-size:20px;line-height:1.25;flex:1}
+.x{border:0;background:var(--soft);border-radius:10px;width:44px;height:44px;font-size:22px;flex:none}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.f{display:flex;flex-direction:column;gap:5px}
+.f label{font-size:13px;color:var(--ink);font-weight:600}
+.f.full{grid-column:1/-1}
+textarea{min-height:80px;resize:vertical}
+.rng{display:flex;align-items:center;gap:10px}
+.rng input{flex:1;accent-color:var(--pri)}
+.facts{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 12px;font-size:14px;margin:0;background:var(--soft);padding:14px;border-radius:12px}
+.facts dt{color:var(--mute)}.facts dd{margin:0}
+.acts{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:-30px;background:var(--card);padding:12px 0}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 18px;min-height:44px;font-weight:600}
+.btn.pri2{background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn.pri2:hover{filter:brightness(.95)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{font-size:14px;margin:0}.msg.ok{color:var(--ok)}.msg.err{color:var(--red)}
+.qcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:start;padding:16px 18px;border-bottom:1px solid var(--line);cursor:pointer;background:var(--card)}
+.qcard:hover{background:var(--soft)}
+.qcard .rid{width:auto}
+.qcard p{margin:0;font-size:14.5px}
+.qcard small{grid-column:2;color:var(--mute);font-size:13px}
+.decs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.dec{border-top:4px solid var(--acc)}
+.dec.s1{border-top-color:var(--ok)}.dec.s2{border-top-color:var(--pri)}.dec.s3{border-top-color:#a7b3c2}
+.dec h3{font-size:16px;margin:6px 0 6px}
+.dec p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.dec .meta{display:flex;justify-content:space-between;font-size:13px}
+.dec .seg{box-shadow:none;background:var(--soft)}
+.dec textarea{width:100%;min-height:60px;margin-top:10px}
+.tabs{display:none}
+.loginov{position:fixed;inset:0;background:var(--bg);z-index:60;display:grid;place-items:center;padding:16px;overflow:auto}
+.logincard{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:30px 28px;width:min(400px,100%);display:flex;flex-direction:column;gap:14px;text-align:left}
+.logincard img{align-self:center}.logincard h1{text-align:center;font-size:22px;margin:0}.logincard p.mute{text-align:center}
+.me{margin-top:10px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--pri) 25%,transparent)}
+.mobfoot{display:none;font-size:13px;color:var(--mute);text-align:center;padding:4px 0}
+.hday{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;padding:14px 0 6px;border-bottom:1px solid var(--line)}
+.hrow{display:grid;grid-template-columns:48px 110px minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:start}
+.hrow.small{grid-template-columns:120px 90px minmax(0,1fr);font-size:13px;padding:7px 0}
+.ht{color:var(--mute);font-variant-numeric:tabular-nums}.hu{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.hc{margin-top:2px;line-height:1.45}.hc s{text-decoration-thickness:1px}
+.pwi{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:16px;min-height:44px}
+.hid{border:0;background:none;padding:0;font-weight:700;color:var(--pri);font-size:14px}
+@media (max-width:860px){.mobfoot{display:block}.hrow{grid-template-columns:44px minmax(0,1fr)}.hrow .hb2{grid-column:1/-1}.hrow.small{grid-template-columns:minmax(0,1fr) auto}.hrow.small .hc{grid-column:1/-1}}
+.lnk{border:0;background:none;padding:4px 0 0;color:var(--pri);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:2px}
+.rail button.lnk{display:inline;width:auto;min-height:0;padding:4px 0 0;color:var(--pri);font-size:13px;font-weight:600;border-radius:0}.rail button.lnk:hover{background:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.c-pv{width:52px;text-align:center}
+.pv{width:30px;height:30px;border-radius:8px;border:2px solid #c5cfdb;background:var(--card);color:transparent;display:inline-grid;place-items:center;padding:0}
+.pv:hover{border-color:var(--ok);color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.pv.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.tbl tr.pvok td{background:color-mix(in srgb,var(--okl) 55%,transparent)}
+.tbl tr.pvok td:first-child{box-shadow:inset 4px 0 0 var(--ok)}
+.rail button .n.pvn{background:var(--accl);color:#d4613f}
+.pvbar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.pvbar span{display:block;height:100%;background:var(--ok);border-radius:6px}
+.pvcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center}
+.pvcard .big{font-size:26px;font-weight:800}
+.pvbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.pvinfo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);padding:12px 14px;border-radius:12px;font-size:14px}
+.pvinfo.on{background:var(--okl)}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:var(--card);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:30}
+.toast.on{opacity:1;transform:none}.toast.err{background:var(--red);color:#fff}
+.ed{width:100%;min-height:38px!important;padding:6px 10px!important;font-size:15px!important}
+.ed.num{max-width:120px;min-width:72px;text-align:right}
+.etbl td{padding:8px 10px}.etbl tbody tr{cursor:default}.etbl tbody tr:hover td{background:transparent}
+.etbl tr.paid td{background:var(--okl)}.etbl tr.late td{background:var(--redl)}
+.del{border:0;background:var(--soft);border-radius:8px;width:36px;height:36px;font-size:18px;color:var(--mute)}
+.del:hover{background:var(--redl);color:var(--red)}
+.chk{width:22px;height:22px;accent-color:var(--ok)}
+.tot{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px;margin-top:12px}
+.warnline{color:#b4561d;font-weight:600}
+.sec-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.sec-h h3{margin:0}.sec-h .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+@media (max-width:860px){.etbl tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.etbl td{grid-column:auto!important}.etbl td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}.ed.num{max-width:none}}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.g-hero,.g3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ .rail{display:none}
+ .tabs{display:flex;background:var(--card);padding:6px;gap:4px;overflow-x:auto;box-shadow:0 -2px 8px rgba(37,83,185,.08)}
+ .tabs button{flex:1;border:0;background:none;color:var(--mute);font-size:13px;font-weight:600;padding:10px 6px;border-radius:9px;min-height:48px;white-space:nowrap}
+ .tabs button.on{background:var(--accl);color:var(--ink)}
+ .g2,.decs{grid-template-columns:minmax(0,1fr)}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tbl thead{display:none}
+ .tbl tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+ .tbl td{border:0;padding:0}
+ .tbl td.c-t{grid-column:2/4}.tbl td.c-x{display:none}
+ .tbl tr{grid-template-columns:auto auto minmax(0,1fr) auto!important}.tbl td.c-pv{grid-row:1/3;width:auto;align-self:center}.tbl td.c-t{grid-column:3/5!important}
+ .pvcard{grid-template-columns:minmax(0,1fr)}.pvbtns{justify-content:flex-start}
+ .fields{grid-template-columns:minmax(0,1fr)}
+ .drawer{border-radius:0}
+ .toast{bottom:76px;right:12px;left:12px;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Navigacija">
+    <div class="brand"><img src="data:image/webp;base64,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" width="44" height="44" alt="KSCG" style="flex:none"><div>e-KSCG<small>Project Tracker 2026/2027</small></div></div>
+    <div id="nav"></div>
+    <div class="sync" id="sync"></div>
+  </nav>
+  <main id="main"><div class="wrap" id="view"></div></main>
+  <div class="tabs" id="tabs" aria-label="Navigacija"></div>
+</div>
+<div id="drawer"></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>window.__SNAP={"A": [], "Q": [], "D": [], "F": {"rate": 35, "pkg": "Nije izabrano", "pkgs": [["Osnovni", 650], ["Preporučeni", 1350], ["Prošireni", 1750]]}, "asOf": ""};</script>
+<script>
+{
+const STATUSES=['Prijavljeno programerima','Pitanje za KSCG','Provjeriti bolje rješenje sa programerima','Planirano','U toku','Spremno za TEST','Potrebna dorada','Završeno'];
+const ST_MAP={'Predloženo':'Prijavljeno programerima','Za diskusiju':'Prijavljeno programerima','Čeka procjenu programera':'Prijavljeno programerima','Potrebna specifikacija':'Pitanje za KSCG','Čeka odobrenje':'Pitanje za KSCG','Odobreno':'Planirano','U razvoju':'Planirano','Na testiranju':'Spremno za TEST','Spremno za produkciju':'Spremno za TEST','Implementirano':'Završeno','Prihvaćeno i završeno':'Završeno'};
+const normSt=a=>{if(!STATUSES.includes(a.st)) a.st=ST_MAP[a.st]||'Prijavljeno programerima';return a;};
+
+const GROUPS=[['Kod programera',['Prijavljeno programerima'],'#cfd8e2'],['Čeka dogovor',['Pitanje za KSCG','Provjeriti bolje rješenje sa programerima'],'#fbc4b5'],['Planirano',['Planirano'],'#8ccdf3'],['U toku',['U toku'],'#0085db'],['Test i dorada',['Spremno za TEST','Potrebna dorada'],'#9b7fe6'],['Završeno',['Završeno'],'#13a956']];
+const STC={'Prijavljeno programerima':'#dbeefb','Pitanje za KSCG':'#fde3d9','Provjeriti bolje rješenje sa programerima':'#fbf1c9','Planirano':'#cfe6f8','U toku':'#b7dcf7','Spremno za TEST':'#e6defa','Potrebna dorada':'#f9d9dc','Završeno':'#bfe6c9'};
+const CATS=['A – Ispravke','B – Optimizacija','C – Nadogradnje','D – Nove funkcionalnosti','Usaglasiti'];
+const PRIS=['P0','P1','P2','P3','Usaglasiti'];
+const PRL={P0:'Kritično',P1:'Hitno',P2:'Uskoro',P3:'Može da čeka',Usaglasiti:'Nije određeno'};const prl=p=>PRL[p]||'Nije određeno';
+const PRD={P0:'Ugrožava regularnost takmičenja ili rad sistema',P1:'Ozbiljno otežava svakodnevni rad',P2:'Olakšava rad i ubrzava posao',P3:'Dodatak ili dugoročno unapređenje',Usaglasiti:'Prioritet treba dogovoriti'};
+const OSN=[['Garancija','Ispravka u okviru garancije','#13a956'],['Održavanje','Održavanje','#0085db'],['Nadogradnja','Nadogradnja po ponudi','#fb977d'],['Usaglasiti','Za usaglašavanje','#a7b3c2']];
+const osnL=v=>(OSN.find(o=>o[0]===v)||OSN[3])[1];
+const osp=(v,ok)=>{const o=OSN.find(x=>x[0]===v)||OSN[3];return `<span class="pill" style="background:color-mix(in srgb,${o[2]} 16%,transparent);color:var(--ink)" title="${ok?'Usaglašeno':'Predlog'}"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${o[2]};margin-right:6px;vertical-align:1px"></i>${esc(o[1])}${ok?' ✓':''}</span>`;};
+const PHASES=['Faza 1','Faza 2','Faza 3','Faza 4','Usaglasiti'];
+const PHN={'Faza 1':'Stabilizacija i brze ispravke','Faza 2':'Administracija i takmičenja','Faza 3':'Registracije i priprema sezone','Faza 4':'Nove funkcionalnosti','Usaglasiti':'Još nije svrstano'};
+const DONE=['Završeno'], CLOSED=['Završeno'];
+const WORK=['Planirano','U toku','Spremno za TEST','Potrebna dorada'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtE=n=>(Math.round(n)).toLocaleString('de-DE')+' €';
+const fmtD=d=>d?d.split('-').reverse().join('.'):'';
+
+const S={A:[],Q:[],D:[],F:{},mode:'snapshot',err:'',loadedAt:null,view:'dash',flt:{grp:'Sve',cat:'',pr:'',ph:'',st:'',os:'',q:''},qf:'Otvoreno',open:null,db:null,canWrite:null,Ug:{},Dug:{},R:[]};
+const snap=window.__SNAP;
+function useSnapshot(){S.A=snap.A.map(x=>normSt({...x}));S.Q=snap.Q.map(x=>({...x}));S.D=snap.D.map(x=>({...x}));S.F={...snap.F};}
+useSnapshot();
+try{const v=localStorage.getItem('ekscg-app-view');if(v)S.view=v;}catch(e){}
+
+/* ---------- data store (artifact database) ---------- */
+const ordOf=id=>{const m=/^EK-([A-Z])(\d+)/.exec(id||'');const g={A:1,B:2,C:3,D:4,N:5,H:6}[m&&m[1]]||7;return g*1000+(m?+m[2]:999);};
+const sortA=arr=>arr.map(x=>normSt({...x})).sort((x,y)=>ordOf(x.id)-ordOf(y.id)||String(x.id).localeCompare(String(y.id)));
+const sortId=arr=>arr.slice().sort((x,y)=>String(x.id).localeCompare(String(y.id)));
+let got={akt:false,pitanja:false,odluke:false},timer=null;
+function connect(){
+  S.mode='loading';render();
+  timer=setTimeout(()=>{if(S.mode==='loading'){S.err='Baza trenutno nije dostupna; prikazan je snimak stanja.';render();}},10000);
+  const done=()=>{if(got.akt&&got.pitanja&&got.odluke){clearTimeout(timer);S.err='';S.mode=S.A.length?'live':'empty';if(!S.A.length) useSnapshot();S.loadedAt=new Date();render();}};
+  const fail=e=>{clearTimeout(timer);S.err=(e&&e.code==='revoked')?'Pristup bazi je opozvan.':'Baza nije dostupna; prikazan je snimak stanja.';render();};
+  const sub=(col,key,map)=>S.db.collection(col).onSnapshot(snap=>{
+    const rows=snap.docs.filter(d=>d.exists).map(d=>({...d.data(),id:d.id}));
+    if(rows.length||!snap.metadata.fromCache){S[key]=map(rows);if(!snap.metadata.fromCache) got[col]=true;}
+    if(S.mode==='live'){S.loadedAt=new Date();liveRender();}else done();
+  },fail);
+  sub('akt','A',sortA);sub('pitanja','Q',sortId);sub('odluke','D',sortId);
+  S.db.doc('postavke/fin').onSnapshot(d=>{if(d.exists){S.F={...S.F,...d.data()};if(S.mode==='live') liveRender();}},()=>{});
+  S.db.doc('postavke/ugovor').onSnapshot(d=>{S.Ug=d.exists?d.data():{};if(S.mode==='live') liveRender();},()=>{});
+  S.db.doc('postavke/dug').onSnapshot(d=>{S.Dug=d.exists?d.data():{};if(S.mode==='live') liveRender();},()=>{});
+  S.db.collection('rate').onSnapshot(snap=>{S.R=snap.docs.filter(d=>d.exists).map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.datum||'9999').localeCompare(b.datum||'9999')||a.id.localeCompare(b.id));if(S.mode==='live') liveRender();},()=>{});
+}
+async function put(path,patch){
+  try{await S.db.doc(path).update(patch);}
+  catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,600+Math.random()*600));await S.db.doc(path).update(patch);}else throw e;}
+}
+const errText=e=>e&&e.code==='invalid_argument'?'nemate dozvolu za izmjenu ili podatak nije ispravan.':e&&e.code==='quota_exceeded'?'baza je puna.':(e&&e.message)||'greška.';
+const canEdit=()=>S.db&&S.mode==='live'&&!S.err&&S.canWrite!==false;
+
+/* ---------- helpers ---------- */
+const isDone=a=>DONE.includes(a.st);
+const grpOf=a=>/^EK-N/.test(a.id)?'Nalazi testa':/^EK-H/.test(a.id)?'Helpdesk':'Plan';
+const pri=p=>{const k=PRIS.slice(0,4).includes(p)?p:'U';return `<span class="pri ${k}" title="${esc(PRD[p]||PRD.Usaglasiti)} (${esc(p||'?')})">${esc(prl(p))}</span>`;};
+const stp=s=>`<span class="pill" style="background:${STC[s]||'#eceff3'};color:#1b2433">${esc(s)}</span>`;
+const avg=arr=>arr.length?Math.round(arr.reduce((s,a)=>s+a.pct,0)/arr.length):0;
+function counts(){
+  const A=S.A;
+  return {n:A.length,done:A.filter(a=>DONE.includes(a.st)).length,work:A.filter(a=>WORK.includes(a.st)).length,
+    wait:A.filter(a=>GROUPS[1][1].includes(a.st)).length,p0:A.filter(a=>a.pr==='P0'&&!CLOSED.includes(a.st)).length,
+    q:S.Q.filter(q=>q.st==='Otvoreno').length,d:S.D.filter(d=>d.st==='Otvoreno').length,pct:avg(A)};
+}
+
+/* ---------- views ---------- */
+const VIEWS=[['dash','Pregled'],['act','Aktivnosti'],['q','Pitanja'],['d','Odluke'],['hist','Istorija'],['fin','Finansije']];
+const ICON={hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',dash:'<path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V4z"/>',act:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',d:'<path d="M5 12l4 4 10-10"/>',fin:'<path d="M12 3v18M17 7.5C17 5.6 14.8 4.5 12 4.5S7 5.6 7 7.5 9.2 10.3 12 11s5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3"/>'};
+const ico=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+function renderNav(){
+  const c=counts();const wait=S.A.filter(a=>!checked(a)).length;const badge={act:wait,q:c.q,d:c.d};
+  const b=([k,l])=>`<button data-v="${k}" class="${S.view===k?'on':''}" ${S.view===k?'aria-current="page"':''}>${ico(k)}${l}${badge[k]!=null?`<span class="n${k==='act'?' pvn':''}" title="${k==='act'?'Čeka provjeru':''}">${badge[k]}</span>`:''}</button>`;
+  const V=Object.fromEntries(VIEWS.map(x=>[x[0],x]));
+  document.getElementById('nav').innerHTML=`<div class="grp">Početna</div>${b(V.dash)}<div class="grp">Projekat</div>${b(V.act)}${b(V.q)}${b(V.d)}${b(V.hist)}<div class="grp">Budžet</div>${b(V.fin)}`;
+  document.getElementById('tabs').innerHTML=VIEWS.map(([k,l])=>`<button data-v="${k}" class="${S.view===k?'on':''}">${l}</button>`).join('');
+}
+function renderSync(){
+  const el=document.getElementById('sync');
+  if(!S.db){el.innerHTML=`<span class="dot"></span><b>Povezivanje…</b>`;return;}
+  el.innerHTML=`<span class="dot ${S.err?'err':S.mode==='live'?'live':''}"></span><b>${S.err?'Bez veze':S.mode==='live'?'Sačuvano i sinhronizovano':S.mode==='empty'?'Baza je prazna':'Učitavanje…'}</b><br>${S.loadedAt&&S.mode==='live'?'Posljednja promjena viđena u '+S.loadedAt.toLocaleTimeString('sr-Latn-ME',{hour:'2-digit',minute:'2-digit'}):''}${S.canWrite===false?'<br>Samo pregled (bez prava izmjene)':''}${S.mode==='live'?'<br><button class="lnk" id="exp">Izvoz podataka</button>':''}`+meLine();
+}
+function banner(){
+  if(!S.db) return '';
+  if(S.err) return `<div class="banner err">${esc(S.err)}</div>`;
+  if(S.mode==='empty') return importBox();
+  return '';
+}
+function dial(p){const r=46,c=2*Math.PI*r;return `<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--pri)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 60 60)"/></svg>`;}
+function vDash(){
+  const c=counts(),A=S.A;
+  const phases=PHASES.map(ph=>{const l=A.filter(a=>a.ph===ph);return {ph,n:l.length,p0:l.filter(a=>a.pr==='P0').length,done:l.filter(isDone).length,pct:avg(l),h0:l.reduce((s,a)=>s+(+a.h0||0),0),h1:l.reduce((s,a)=>s+(+a.h1||0),0)};});
+  const g=GROUPS.map(([n,sts,col])=>[n,A.filter(a=>sts.includes(a.st)).length,col]);
+  const mx=CATS.map(cat=>[cat,PRIS.map(p=>A.filter(a=>a.cat===cat&&a.pr===p).length)]);
+  const mmax=Math.max(1,...mx.flatMap(r=>r[1]));
+  const top=A.filter(a=>+a.tik>0&&!CLOSED.includes(a.st)).sort((a,b)=>b.tik-a.tik).slice(0,8);const tmax=Math.max(1,...top.map(a=>+a.tik));
+  const now=A.filter(a=>['P0','P1'].includes(a.pr)&&a.ph==='Faza 1'&&!CLOSED.includes(a.st)).sort((a,b)=>a.pr.localeCompare(b.pr));
+  const NA=A.filter(a=>a.osnov==='Nadogradnja');const h0=NA.reduce((s,a)=>s+(+a.h0||0),0),h1=NA.reduce((s,a)=>s+(+a.h1||0),0),agreed=A.reduce((s,a)=>s+(+a.agreed||0),0);
+  const pk=pkgList().find(p=>p[0]===S.F.pkg),dt=debt(),ugm=+S.Ug.mjesecno||0;
+  return `${banner()}
+  <div class="head"><div><h1>${c.done} od ${c.n} aktivnosti završeno</h1><p>Realizacija ${c.pct}% · ${c.p0} kritičnih otvoreno · ${c.q} otvorenih pitanja · ${c.d} odluka čeka</p></div></div>
+  <div class="kpis">
+    <button class="kpi blue" data-go="act" data-f="">${'<div class="v">'+c.n+'</div><div class="l">Aktivnosti ukupno</div>'}</button>
+    <button class="kpi red" data-go="act" data-f="pr:P0"><div class="v">${c.p0}</div><div class="l">Kritične otvorene</div></button>
+    <button class="kpi warn" data-go="act" data-f="grp:wait"><div class="v">${c.wait}</div><div class="l">Čeka dogovor (KSCG / programeri)</div></button>
+    <button class="kpi blue" data-go="act" data-f="grp:work"><div class="v">${c.work}</div><div class="l">Planirano, u toku, test ili dorada</div></button>
+    <button class="kpi warn" data-go="q"><div class="v">${c.q}</div><div class="l">Otvorena pitanja</div></button>
+    <button class="kpi warn" data-go="d"><div class="v">${c.d}</div><div class="l">Odluke za donijeti</div></button>
+  </div>
+  ${(()=>{const n=A.length,ok=A.filter(checked).length,w=n-ok;return `<section class="card"><div class="pvcard"><div><h3 style="margin-bottom:8px">Moja provjera<span class="sub" style="margin-left:10px">${S.F.krugOd?'krug od '+fmtDT(S.F.krugOd):'prvi krug'}</span></h3>
+   <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap"><span class="big">${ok} od ${n}</span><span class="mute">provjereno · ${w?w+' čeka provjeru':'sve je provjereno ✓'}</span></div>
+   <div class="pvbar" role="img" aria-label="${ok} od ${n} provjereno"><span style="width:${n?ok/n*100:0}%"></span></div></div>
+   <div class="pvbtns">${w?`<button class="btn pri2" data-go="act" data-f="pv:ne">Prikaži šta čeka (${w})</button>`:''}${canEdit()?`<button class="btn" id="newround" title="Sve stavke se vraćaju u 'čeka provjeru'; istorija se ne briše">${S.confirmRound?'Potvrdi: počni novi krug':'Novi krug provjere'}</button>`:''}</div></div></section>`;})()}
+  <div class="grid g-hero">
+    <div class="grid" style="align-content:start">
+    <section class="card"><h3>Ukupna realizacija</h3><div class="dial">${dial(c.pct)}<div><div class="big">${c.pct}%</div><p>Prosjek procenata realizacije svih aktivnosti. Aktivnost je završena tek kad je testirana i prihvaćena.</p></div></div></section>
+    <section class="card"><h3>Budžet<span class="sub">bez PDV-a</span></h3><div class="money">
+      <div><div class="v">${h0}–${h1} h</div><div class="l">Procjena za nadogradnje po ponudi</div></div>
+      <div><div class="v">${fmtE(h0*S.F.rate)}–${fmtE(h1*S.F.rate)}</div><div class="l">Izvedena cijena · ${S.F.rate} €/h</div></div>
+      <div><div class="v">${fmtE(agreed)}</div><div class="l">Dogovoreno do sada</div></div>
+      <div><div class="v">${ugm?fmtE(ugm)+'/mj.':pk?fmtE(pk[1])+'/mj.':'—'}</div><div class="l">${ugm?'Ugovor o održavanju'+(S.Ug.broj?' br. '+esc(S.Ug.broj):''):'Održavanje: '+esc(S.F.pkg)}</div></div>
+      <div><div class="v" ${dt.late.length?'style="color:var(--red)"':''}>${dt.tot?fmtE(dt.left):'—'}</div><div class="l">Preostali dug${dt.tot?' od '+fmtE(dt.tot):''}</div></div>
+      <div><div class="v" ${dt.late.length?'style="color:var(--red)"':''}>${dt.next?fmtE(+dt.next.iznos||0):'—'}</div><div class="l">${dt.next?'Sljedeća rata'+(dt.next.datum?' · '+fmtD(dt.next.datum):'')+(dt.late.length?' · kasni '+dt.late.length:''):'Sljedeća rata'}</div></div>
+    </div><p class="mute" style="font-size:13px;margin:12px 0 0">${NA.filter(a=>!a.h0&&!a.h1).length} od ${NA.length} nadogradnji još nema procjenu sati. Garancija i održavanje se ne naplaćuju posebno.</p></section>
+    </div>
+    <section class="card"><h3>Faze realizacije<span class="sub">rokovi su predlog</span></h3>${phases.map(p=>`<div class="ph"><div><b>${esc(p.ph)}</b><small>${esc(PHN[p.ph])}</small></div><div><div class="track" title="${p.pct}%"><div class="fill" style="width:${p.pct}%"></div></div><small class="mute">${p.n} aktivnosti · ${p.done} završeno${p.p0?' · '+p.p0+' kritično':''}${p.h1?' · '+p.h0+'–'+p.h1+' h':''}</small></div><div class="pc">${p.pct}%</div></div>`).join('')}</section>
+  </div>
+  <section class="card"><h3>Gdje su aktivnosti sada</h3><div class="band" role="img" aria-label="Raspodjela aktivnosti po statusu">${g.filter(x=>x[1]).map(([n,k,col])=>`<span style="width:${k/c.n*100}%;background:${col}" title="${esc(n)}: ${k}"></span>`).join('')}</div><div class="legend">${g.map(([n,k,col])=>`<span><i style="background:${col}"></i>${esc(n)} <b>${k}</b></span>`).join('')}</div></section>
+  <div class="grid g2">
+    <section class="card"><h3>Prioritetno u Fazi 1<span class="sub">${now.length} otvoreno</span></h3><ul class="list">${now.map(a=>`<li><button class="row" data-open="${esc(a.id)}">${pri(a.pr)}<span class="rid">${esc(a.id)}</span><span class="rt">${esc(a.t)}</span>${stp(a.st)}</button></li>`).join('')||'<li class="empty">Nema otvorenih P0/P1 stavki u Fazi 1.</li>'}</ul></section>
+    <section class="card"><h3>Najviše tiketa u helpdesku<span class="sub">otvorene stavke</span></h3>${top.map(a=>`<button class="hb" data-open="${esc(a.id)}"><span class="hl"><small>${esc(a.id)}</small>${esc(a.t)}</span><span class="bar"><span style="width:${a.tik/tmax*100}%"></span></span><span class="v">${+a.tik}</span></button>`).join('')}</section>
+  </div>
+  <div class="grid g2">
+    <section class="card"><h3>Osnov realizacije<span class="sub">ko i po kom osnovu radi</span></h3>${OSN.map(([k,l,col])=>{const li=A.filter(a=>(a.osnov||'Usaglasiti')===k);const ok=li.filter(a=>a.osnovOk).length;const h0=li.reduce((s,a)=>s+(+a.h0||0),0),h1=li.reduce((s,a)=>s+(+a.h1||0),0);return `<button class="hb" data-go="act" data-f="os:${k}" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 34px"><span class="hl"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${col};margin-right:8px"></i>${esc(l)}<br><small style="font-weight:400">${ok} od ${li.length} usaglašeno${h1?' · '+h0+'–'+h1+' h':''}</small></span><span class="bar"><span style="width:${li.length/Math.max(1,A.length)*100}%;background:${col}"></span></span><span class="v">${li.length}</span></button>`;}).join('')}<p class="mute" style="font-size:13px;margin:10px 0 0">Raspodjela je predlog dok se ne označi kao usaglašena (✓) na kartici aktivnosti.</p></section>
+    <section class="card"><h3>Kategorija × hitnost</h3><div style="overflow-x:auto"><table class="mx"><thead><tr><th>Kategorija</th>${PRIS.map(p=>`<th>${esc(prl(p))}</th>`).join('')}</tr></thead><tbody>${mx.map(([cat,v])=>`<tr><td>${esc(cat)}</td>${v.map((n,i)=>`<td style="background:color-mix(in srgb,${i===0?'var(--red)':'var(--pri)'} ${n?Math.round(10+n/mmax*40):0}%,transparent)">${n?`<button data-go="act" data-f="cat:${esc(cat)}|pr:${PRIS[i]}">${n}</button>`:'<span class="mute">·</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+
+  </div>`;
+}
+const checked=a=>!!a.prov&&(!S.F.krugOd||a.prov>=S.F.krugOd);
+const fmtDT=iso=>{if(!iso) return '';const d=new Date(iso);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()+' u '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+function filtered(){
+  const f=S.flt,q=f.q.toLowerCase();
+  return S.A.filter(a=>(f.grp==='Sve'||(f.grp==='wait'?GROUPS[1][1].includes(a.st):f.grp==='work'?WORK.includes(a.st):grpOf(a)===f.grp))&&(!f.cat||a.cat===f.cat)&&(!f.pr||a.pr===f.pr)&&(!f.ph||a.ph===f.ph)&&(!f.st||a.st===f.st)&&(!f.os||(a.osnov||'Usaglasiti')===f.os)&&(!f.pv||(f.pv==='da'?checked(a):!checked(a)))&&(!q||(a.id+' '+a.t+' '+a.mod+' '+a.own).toLowerCase().includes(q)));
+}
+function vAct(){
+  const l=filtered(),f=S.flt;
+  const sel=(k,opts,lbl,lf)=>`<select data-flt="${k}" aria-label="${lbl}"><option value="">${lbl}: sve</option>${opts.map(o=>`<option value="${esc(o)}" ${f[k]===o?'selected':''}>${esc(lf?lf(o):o)}</option>`).join('')}</select>`;
+  return `${banner()}<div class="head"><div><h1>Aktivnosti</h1><p>Kliknite na red za detalje i izmjenu. Kvačicom lijevo označite da ste stavku provjerili.</p></div><span class="count">${l.length} od ${S.A.length}</span>${canEdit()?'<button class="btn pri2" id="newa">+ Nova aktivnost</button>':''}</div>
+  <div class="bar2"><div class="seg" role="group" aria-label="Grupa">${['Sve','Plan','Nalazi testa','Helpdesk'].map(gp=>`<button data-grp="${gp}" class="${f.grp===gp?'on':''}" aria-pressed="${f.grp===gp}">${gp}</button>`).join('')}</div>
+  <input type="search" id="q" placeholder="Pretraga po ID-u, nazivu, modulu, odgovornom licu" value="${esc(f.q)}"></div>
+  <div class="bar2">${sel('cat',CATS,'Kategorija')}${sel('pr',PRIS,'Hitnost',prl)}${sel('ph',PHASES,'Faza')}${sel('st',STATUSES,'Status')}<select data-flt="os" aria-label="Osnov"><option value="">Osnov: svi</option>${OSN.map(o=>`<option value="${o[0]}" ${f.os===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><select data-flt="pv" aria-label="Provjera"><option value="">Provjera: sve</option><option value="ne" ${f.pv==='ne'?'selected':''}>Čeka provjeru (${S.A.filter(a=>!checked(a)).length})</option><option value="da" ${f.pv==='da'?'selected':''}>Provjereno (${S.A.filter(checked).length})</option></select><button class="btn" id="clr">Poništi filtere</button></div>
+  <div class="tblw"><table class="tbl"><thead><tr><th class="c-pv"><span class="sr">Provjereno</span>✓</th><th>ID</th><th>Aktivnost</th><th>Hitnost</th><th>Faza</th><th>Status</th><th>Osnov</th><th>Realizacija</th><th>Odgovoran</th><th>Rok</th></tr></thead><tbody>
+  ${l.map(a=>{const ok=checked(a);return `<tr data-open="${esc(a.id)}" class="${ok?'pvok':''}"><td class="c-pv"><button class="pv${ok?' on':''}" data-prov="${esc(a.id)}" aria-pressed="${ok}" aria-label="${ok?'Provjereno – klikni da poništiš':'Označi kao provjereno'}" title="${ok?'Provjereno '+fmtDT(a.prov):'Označi kao provjereno'}" ${canEdit()?'':'disabled'}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button></td><td class="id">${esc(a.id)}</td><td class="c-t">${esc(a.t)}</td><td>${pri(a.pr)}</td><td class="nw c-x">${esc(a.ph)}</td><td>${stp(a.st)}</td><td class="c-x">${osp(a.osnov,a.osnovOk)}</td><td class="c-x"><span class="mini"><span class="track"><span class="fill" style="width:${a.pct}%"></span></span>${a.pct}%</span></td><td class="c-x">${esc(a.own)||'<span class="mute">—</span>'}</td><td class="nw c-x">${a.due?fmtD(a.due):'<span class="mute">—</span>'}</td></tr>`;}).join('')||`<tr><td colspan="10" class="empty">Nema aktivnosti za izabrane filtere.</td></tr>`}
+  </tbody></table></div>`;
+}
+function vQ(){
+  const l=S.Q.filter(q=>S.qf==='Sve'||q.st===S.qf||(S.qf==='Programeri'||S.qf==='Savez')&&q.to===S.qf&&q.st==='Otvoreno');
+  return `${banner()}<div class="head"><div><h1>Otvorena pitanja</h1><p>Kliknite na pitanje da upišete odgovor.</p></div><span class="count">${l.length} prikazano</span></div>
+  <div class="seg" role="group">${['Otvoreno','Programeri','Savez','Odgovoreno','Sve'].map(x=>`<button data-qf="${x}" class="${S.qf===x?'on':''}">${x==='Programeri'||x==='Savez'?'Otvoreno · '+x:x}</button>`).join('')}</div>
+  <div class="tblw">${l.map(q=>`<div class="qcard" data-q="${esc(q.id)}" tabindex="0"><span class="rid">${esc(q.id)}</span><p>${esc(q.t)}</p>${stp(q.st==='Otvoreno'?'Pitanje za KSCG':q.st==='Odgovoreno'?'Završeno':'Planirano').replace(/>[^<]+</,'>'+esc(q.st)+'<')}<small>${esc(q.to)}${q.rel?' · '+esc(q.rel):''}${q.ans?' · Odgovor: '+esc(q.ans):''}</small></div>`).join('')||'<div class="empty">Nema pitanja u ovom prikazu.</div>'}</div>`;
+}
+const DST=['Otvoreno','Usvojeno','Izmijenjeno','Odloženo'];
+function vD(){
+  return `${banner()}<div class="head"><div><h1>Odluke</h1><p>Izaberite status i upišite odluku; sve se čuva odmah.</p></div><span class="count">${S.D.filter(d=>d.st!=='Otvoreno').length} od ${S.D.length} riješeno</span></div>
+  <div class="decs">${S.D.map(d=>`<section class="card dec s${DST.indexOf(d.st)}"><div class="meta"><b class="rid">${esc(d.id)}</b><span class="mute">${esc(d.who)}${d.rel?' · '+esc(d.rel):''}</span></div><h3>${esc(d.t)}</h3><p>${esc(d.opt)}</p>
+  <div class="seg" role="group" aria-label="Status ${esc(d.id)}">${DST.map(s=>`<button data-dst="${esc(d.id)}|${s}" class="${d.st===s?'on':''}" ${canEdit()?'':'disabled'}>${s}</button>`).join('')}</div>
+  <textarea data-dtext="${esc(d.id)}" aria-label="Donesena odluka" placeholder="Donesena odluka…" ${canEdit()?'':'disabled'}>${esc(d.dec)}</textarea>${d.date?`<p style="margin:6px 0 0;font-size:13px">Datum: ${fmtD(d.date)}</p>`:''}</section>`).join('')}</div>`;
+}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function pkgList(){const old=S.F.pkgs||[];return [1,2,3].map(i=>[S.F['pk'+i+'n']??(old[i-1]?old[i-1][0]:''),+(S.F['pk'+i+'m']??(old[i-1]?old[i-1][1]:0))]).filter(p=>p[0]);}
+function debt(){const R=S.R,tot=+S.Dug.iznos||0,paid=R.filter(r=>r.placeno).reduce((x,r)=>x+(+r.iznos||0),0),plan=R.reduce((x,r)=>x+(+r.iznos||0),0);
+  const open=R.filter(r=>!r.placeno),t=today();return {tot,paid,left:Math.max(tot-paid,0),plan,next:open[0],late:open.filter(r=>r.datum&&r.datum<t),open};}
+const fmtE2=n=>{n=Math.round((+n||0)*100)/100;return n.toLocaleString('de-DE',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+' €';};
+function vFin(){
+  const A=S.A,live=canEdit(),dis=live?'':'disabled',U=S.Ug,G=S.Dug,dt=debt(),t=today();
+  const ugm=+U.mjesecno||0,pk=pkgList();
+  const inp=(attr,val,type='text',extra='')=>`<input ${attr} type="${type}" value="${esc(val??'')}" ${dis} ${extra}>`;
+  const fld=(lab,html,full)=>`<div class="f${full?' full':''}"><label>${lab}</label>${html}</div>`;
+  const rows=OSN.map(([k,l])=>{const li=A.filter(x=>(x.osnov||'Usaglasiti')===k);return [l,li.length,li.filter(x=>x.osnovOk).length,li.reduce((s,x)=>s+(+x.h0||0),0),li.reduce((s,x)=>s+(+x.h1||0),0),li.reduce((s,x)=>s+(+x.agreed||0),0),k];});
+  const T=rows.reduce((tt,r)=>tt.map((x,i)=>i?x+r[i]:x),['Ukupno',0,0,0,0,0]);
+  const NA=A.filter(a=>a.osnov==='Nadogradnja');const nh0=NA.reduce((x,a)=>x+(+a.h0||0),0),nh1=NA.reduce((x,a)=>x+(+a.h1||0),0),nag=NA.reduce((x,a)=>x+(+a.agreed||0),0);
+  const diff=Math.round((dt.plan-dt.tot)*100)/100;
+  return `${banner()}<div class="head"><div><h1>Finansije</h1><p>Ugovor o održavanju, dug i plan otplate, cijene nadogradnji. Iznosi bez PDV-a. Svaka izmjena se čuva automatski čim napustite polje.</p></div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="v">${ugm?fmtE(ugm):'—'}</div><div class="l">Održavanje mjesečno${ugm?'':' (unesite ugovor)'}</div></div>
+    <div class="kpi"><div class="v">${ugm?fmtE(ugm*12):'—'}</div><div class="l">Održavanje godišnje</div></div>
+    <div class="kpi red"><div class="v">${dt.tot?fmtE(dt.tot):'—'}</div><div class="l">Ukupan dug</div></div>
+    <div class="kpi green"><div class="v">${dt.tot||dt.paid?fmtE(dt.paid):'—'}</div><div class="l">Otplaćeno</div></div>
+    <div class="kpi warn"><div class="v">${dt.tot?fmtE(dt.left):'—'}</div><div class="l">Preostalo za otplatu</div></div>
+    <div class="kpi ${dt.late.length?'red':''}"><div class="v">${dt.next?fmtE(dt.next.iznos):'—'}</div><div class="l">${dt.next?'Sljedeća rata '+(dt.next.datum?fmtD(dt.next.datum):'(bez datuma)')+(dt.late.length?' · kasni '+dt.late.length:''):'Nema otvorenih rata'}</div></div>
+  </div>
+
+  <section class="card"><div class="sec-h"><h3>Ugovor o održavanju</h3><span class="sp">${U.potpisan?'<span class="pill" style="background:var(--okl);color:var(--ok)">Potpisan</span>':'<span class="pill" style="background:var(--soft);color:var(--mute)">Nije označen kao potpisan</span>'}</span></div>
+   <div class="fields">
+    ${fld('Broj ugovora',inp('data-ug="broj"',U.broj))}
+    ${fld('Datum potpisivanja',inp('data-ug="datum"',U.datum,'date'))}
+    ${fld('Važi od',inp('data-ug="od"',U.od,'date'))}
+    ${fld('Važi do',inp('data-ug="do"',U.do,'date'))}
+    ${fld('Mjesečni iznos (€, bez PDV-a)',inp('data-ug="mjesecno" data-n="1"',U.mjesecno,'number','min="0" step="0.01"'))}
+    ${fld('Uključeno sati mjesečno',inp('data-ug="sati" data-n="1"',U.sati,'number','min="0" step="0.5" placeholder="ugovor ne navodi"'))}
+    ${fld('Trošak AWS servera (€ mjesečno, procjena)',inp('data-ug="aws" data-n="1"',U.aws,'number','min="0" step="10"'))}
+    ${fld('Porezi pri isplati kroz ugovore o djelu (€ mjesečno, procjena)',inp('data-ug="porez" data-n="1"',U.porez,'number','min="0" step="10"'))}
+    ${fld('Satnica za rad van ugovora (€/h)',`<input id="rate" type="number" min="0" step="0.5" value="${+S.F.rate||''}" ${dis}>`)}
+    ${fld('Status ugovora',`<label style="display:flex;gap:8px;align-items:center;min-height:44px;font-weight:500"><input class="chk" type="checkbox" data-ug="potpisan" data-b="1" ${U.potpisan?'checked':''} ${dis}> Ugovor je potpisan</label>`)}
+    ${fld('Šta ugovor obuhvata <span class="mute" style="font-weight:400">(jedna stavka po redu)</span>',`<textarea data-ug="obuhvata" rows="6" ${dis} placeholder="npr. Hosting i nadzor servera&#10;Ispravke grešaka&#10;Korisnička podrška radnim danima">${esc(U.obuhvata||'')}</textarea>`,1)}
+    ${fld('Šta ugovor ne obuhvata',`<textarea data-ug="neobuhvata" rows="4" ${dis} placeholder="npr. Nove funkcionalnosti – po posebnoj ponudi">${esc(U.neobuhvata||'')}</textarea>`,1)}
+    ${fld('Napomena',`<textarea data-ug="napomena" rows="2" ${dis}>${esc(U.napomena||'')}</textarea>`,1)}
+   </div>${ugm?(()=>{const aws=+U.aws||0,pz=+U.porez||0,rad=ugm-aws-pz,rt=+S.F.rate||0;const w=v=>Math.max(v,0)/ugm*100;
+     return `<div style="margin-top:20px"><h3 style="font-size:15px;margin-bottom:10px">Kako se troši mjesečni iznos od ${fmtE2(ugm)}</h3>
+     <div class="band" style="height:22px" role="img" aria-label="Raspodjela mjesečnog iznosa"><span style="width:${w(aws)}%;background:#fb977d" title="AWS"></span><span style="width:${w(pz)}%;background:#a7b3c2" title="Porezi"></span><span style="width:${w(rad)}%;background:#0085db" title="Rad"></span></div>
+     <div class="legend"><span><i style="background:#fb977d"></i>AWS server <b>${fmtE2(aws)}</b></span><span><i style="background:#a7b3c2"></i>Porezi pri isplati <b>${fmtE2(pz)}</b></span><span><i style="background:#0085db"></i>Ostaje za rad programera <b ${rad<0?'style="color:var(--red)"':''}>${fmtE2(rad)}</b>${rt&&rad>0?` <span class="mute">≈ ${(Math.round(rad/rt*10)/10).toLocaleString('de-DE')} h mjesečno po ${rt} €/h · ≈ ${Math.round(rad*12/rt)} h godišnje</span>`:''}</span></div></div>`;})():''}</section>
+
+  <section class="card"><div class="sec-h"><h3>Dug i dogovorena otplata</h3></div>
+   <div class="fields">
+    ${fld('Ukupan iznos duga (€)',inp('data-dug="iznos" data-n="1"',G.iznos,'number','min="0" step="0.01"'))}
+    ${fld('Datum dogovora o otplati',inp('data-dug="datum"',G.datum,'date'))}
+    ${fld('Po kom osnovu je dug',inp('data-dug="opis"',G.opis,'text','placeholder="npr. Neplaćene fakture za 2025/2026"'),1)}
+    ${fld('Napomena',`<textarea data-dug="napomena" rows="2" ${dis}>${esc(G.napomena||'')}</textarea>`,1)}
+   </div>
+   <div class="sec-h" style="margin:22px 0 10px"><h3 style="font-size:15px">Plan rata</h3><span class="sp">
+     ${S.R.length?'':`<input id="g-n" type="number" min="1" max="60" step="1" placeholder="Broj rata" style="width:120px" ${dis}><input id="g-d" type="date" title="Datum prve rate" ${dis}><button class="btn" id="g-go" ${dis}>Napravi plan</button>`}
+     <button class="btn pri2" id="r-add" ${dis}>+ Dodaj ratu</button></span></div>
+   ${S.R.length?`<div class="tblw" style="box-shadow:none;border:1px solid var(--line)"><table class="tbl etbl"><thead><tr><th>#</th><th>Rok plaćanja</th><th>Iznos (€)</th><th>Plaćeno</th><th>Datum uplate</th><th>Napomena</th><th></th></tr></thead><tbody>
+   ${S.R.map((r,i)=>{const late=!r.placeno&&r.datum&&r.datum<t;return `<tr class="${r.placeno?'paid':late?'late':''}"><td data-l="Rata"><b>${i+1}.</b>${late?' <span class="pill" style="background:var(--red);color:#fff">kasni</span>':''}</td>
+     <td data-l="Rok">${`<input class="ed" type="date" data-r="${r.id}|datum" value="${esc(r.datum||'')}" ${dis}>`}</td>
+     <td data-l="Iznos"><input class="ed num" type="number" min="0" step="0.01" data-r="${r.id}|iznos" data-n="1" value="${r.iznos??''}" ${dis}></td>
+     <td data-l="Plaćeno"><input class="chk" type="checkbox" data-r="${r.id}|placeno" data-b="1" ${r.placeno?'checked':''} ${dis} aria-label="Plaćeno"></td>
+     <td data-l="Datum uplate"><input class="ed" type="date" data-r="${r.id}|datumPl" value="${esc(r.datumPl||'')}" ${dis}></td>
+     <td data-l="Napomena"><input class="ed" type="text" data-r="${r.id}|napomena" value="${esc(r.napomena||'')}" ${dis}></td>
+     <td><button class="del" data-rdel="${r.id}" ${dis} aria-label="Obriši ratu" title="Obriši ratu">×</button></td></tr>`;}).join('')}
+   </tbody></table></div>
+   <div class="tot"><span>Zbir rata: <b>${fmtE2(dt.plan)}</b></span><span>Plaćeno: <b style="color:var(--ok)">${fmtE2(dt.paid)}</b></span><span>Otvoreno: <b>${fmtE2(dt.plan-dt.paid)}</b></span>${dt.tot&&diff?`<span class="warnline">Zbir rata se razlikuje od duga za ${fmtE2(Math.abs(diff))} (${diff>0?'više':'manje'})</span>`:dt.tot?'<span style="color:var(--ok);font-weight:600">Zbir rata odgovara dugu ✓</span>':''}</div>`
+   :`<p class="hint">Unesite ukupan dug, pa upišite broj rata i datum prve rate i kliknite „Napravi plan" (iznos se dijeli na jednake mjesečne rate, a svaku ratu kasnije možete izmijeniti). Ili dodajte rate jednu po jednu.</p>`}
+  </section>
+
+  <section class="card"><div class="sec-h"><h3>Cijene nadogradnji po ponudi</h3><span class="sp mute" style="font-size:13px">Satnica: <b style="color:var(--ink)">${+S.F.rate||0} €/h</b> (mijenja se u ugovoru iznad)</span></div>
+   <div class="tblw" style="box-shadow:none;border:1px solid var(--line)"><table class="tbl etbl"><thead><tr><th>ID</th><th>Nadogradnja</th><th>Sati od</th><th>Sati do</th><th>Izvedena cijena</th><th>Dogovorena cijena (€)</th><th>Status</th></tr></thead><tbody>
+   ${NA.map(a=>`<tr><td class="id" data-l="ID"><button class="row" style="padding:0;min-height:0;color:var(--pri);font-weight:700" data-open="${a.id}">${esc(a.id)}</button></td><td data-l="Naziv" style="min-width:220px">${esc(a.t)}</td>
+     <td data-l="Sati od"><input class="ed num" type="number" min="0" step="0.5" data-ap="${a.id}|h0" data-n="1" value="${a.h0??''}" ${dis}></td>
+     <td data-l="Sati do"><input class="ed num" type="number" min="0" step="0.5" data-ap="${a.id}|h1" data-n="1" value="${a.h1??''}" ${dis}></td>
+     <td data-l="Izvedena" class="nw">${a.h0||a.h1?fmtE(+a.h0*S.F.rate)+'–'+fmtE(+a.h1*S.F.rate):'<span class="mute">Potrebno usaglasiti</span>'}</td>
+     <td data-l="Dogovoreno"><input class="ed num" type="number" min="0" step="10" data-ap="${a.id}|agreed" data-n="1" value="${a.agreed??''}" ${dis}></td>
+     <td data-l="Status">${stp(a.st)}</td></tr>`).join('')}
+   <tr style="font-weight:700"><td></td><td>Ukupno (${NA.length})</td><td class="nw">${nh0} h</td><td class="nw">${nh1} h</td><td class="nw">${fmtE(nh0*S.F.rate)}–${fmtE(nh1*S.F.rate)}</td><td class="nw">${fmtE(nag)}</td><td></td></tr>
+   </tbody></table></div>
+   <p class="hint">Da biste dodali stavku ovdje, u aktivnosti postavite osnov „Nadogradnja po ponudi". ${NA.filter(a=>!a.h0&&!a.h1).length} od ${NA.length} još nema procjenu sati.</p></section>
+
+  <section class="card"><div class="sec-h"><h3>Paketi održavanja iz ponude</h3><span class="sp mute" style="font-size:13px">${ugm?'Važi iznos iz potpisanog ugovora; paketi su samo referenca.':'Dok ugovor nije unesen, pregled koristi izabrani paket.'}</span></div>
+   <div class="fields" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[1,2,3].map(i=>{const p=pk[i-1]||['',0];const on=p[0]&&S.F.pkg===p[0];return `<div class="f" style="background:${on?'var(--accl)':'var(--soft)'};padding:12px;border-radius:12px"><label>Paket ${i}${on?' · izabran':''}</label><input type="text" data-pk="pk${i}n" value="${esc(p[0])}" ${dis}><input type="number" min="0" step="10" data-pk="pk${i}m" data-n="1" value="${p[1]||''}" ${dis} placeholder="€ mjesečno"><span class="hint">${p[1]?fmtE(p[1]*12)+' godišnje':''}</span></div>`;}).join('')}</div>
+   <div class="fields" style="margin-top:14px"><div class="f"><label for="pkg">Izabrani paket</label><select id="pkg" ${dis}>${['Nije izabrano',...pk.map(p=>p[0])].map(n=>`<option ${S.F.pkg===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div></div></section>
+
+  <div class="tblw"><table class="tbl"><thead><tr><th>Osnov realizacije</th><th>Aktivnosti</th><th>Usaglašeno</th><th>Sati</th><th>Izvedena cijena</th><th>Dogovoreno</th></tr></thead><tbody>
+  <tr style="cursor:default"><td>Postojeće finansijske obaveze (dug)</td><td colspan="5">${dt.tot?`${fmtE2(dt.tot)} · otplaćeno ${fmtE2(dt.paid)} · preostalo <b>${fmtE2(dt.left)}</b> · ${S.R.length} rata`:'<span class="mute">Potrebno usaglasiti (QS-04)</span>'}</td></tr>
+  <tr style="cursor:default"><td>Održavanje (ugovor)</td><td colspan="5">${ugm?`${fmtE2(ugm)} mjesečno · ${fmtE2(ugm*12)} godišnje`:'<span class="mute">Unesite ugovor</span>'}</td></tr>
+  ${[...rows,T].map(r=>`<tr style="cursor:default${r[0]==='Ukupno'?';font-weight:700':''}"><td>${esc(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td><td class="nw">${r[4]?r[3]+'–'+r[4]+' h':'—'}</td><td class="nw">${r[4]&&(r[6]==='Nadogradnja'||r[0]==='Ukupno')?fmtE(r[3]*S.F.rate)+'–'+fmtE(r[4]*S.F.rate):r[6]==='Garancija'?'bez naplate':r[6]==='Održavanje'?'u ugovoru':'—'}</td><td class="nw">${r[5]?fmtE(r[5]):'—'}</td></tr>`).join('')}
+  </tbody></table></div><p class="mute" style="font-size:13px;margin:0">Originalna ponuda programera za 9 stavki: 3.000–4.400 € (85–126 h × 35 €/h, zaokruženo). Dogovorene cijene unosite u kolonu „Dogovorena cijena".</p>`;
+}
+document.addEventListener('pointerdown',()=>{S.ptr=Date.now();},true);
+function busy(){const a=document.activeElement;if(Date.now()-(S.ptr||0)<600&&S.view==='fin') return true;return a&&document.getElementById('view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=='q';}
+function liveRender(){if(busy()){S.dirty=true;renderNav();renderSync();clearTimeout(S.rt);S.rt=setTimeout(()=>{if(S.dirty&&!busy()) render();},800);return;}render();}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty&&!busy()){S.dirty=false;render();}},0));
+function render(){S.dirty=false;
+  renderNav();renderSync();
+  const V={dash:vDash,act:vAct,q:vQ,d:vD,fin:vFin,hist:vHist,nalog:vNalog}[S.view]||vDash;
+  document.getElementById('view').innerHTML=V()+footer();
+  
+}
+/* ---------- drawer ---------- */
+function renderDrawer(){
+  const el=document.getElementById('drawer');
+  if(!S.open){el.innerHTML='';return;}
+  const live=canEdit(),dis=live?'':'disabled';
+  if(S.open.kind==='a'){
+    const a=S.A.find(x=>x.id===S.open.id);if(!a){S.open=null;el.innerHTML='';return;}
+    const opt=(arr,cur)=>arr.map(o=>`<option ${o===cur?'selected':''}>${esc(o)}</option>`).join('');
+    el.innerHTML=`<div class="ov" id="ov"><div class="drawer" role="dialog" aria-modal="true" aria-label="${esc(a.id)}">
+    <div class="dh"><div style="flex:1"><div class="mini" style="margin-bottom:6px">${pri(a.pr)}<b class="rid" style="width:auto">${esc(a.id)}</b><span class="mute">${esc(a.cat)}</span></div><h2>${esc(a.t)}</h2></div><button class="x" id="cx" aria-label="Zatvori">×</button></div>
+    <div class="fields">
+      <div class="f"><label for="e-st">Status</label><select id="e-st" ${dis}>${opt(STATUSES,a.st)}</select></div>
+      <div class="f"><label for="e-ph">Faza</label><select id="e-ph" ${dis}>${opt(PHASES,a.ph)}</select></div>
+      <div class="f"><label for="e-pr">Hitnost</label><select id="e-pr" ${dis}>${PRIS.map(o=>`<option value="${o}" ${o===a.pr?'selected':''}>${esc(prl(o))}</option>`).join('')}</select><span class="hint" id="e-prd">${esc(PRD[a.pr]||PRD.Usaglasiti)}</span></div>
+      <div class="f"><label for="e-os">Osnov realizacije</label><select id="e-os" ${dis}>${OSN.map(o=>`<option value="${o[0]}" ${o[0]===(a.osnov||'Usaglasiti')?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+      <div class="f"><label for="e-osok">Usaglašenost osnova</label><label style="display:flex;gap:8px;align-items:center;min-height:42px;font-size:15px;color:var(--ink);font-weight:500"><input id="e-osok" type="checkbox" ${a.osnovOk?'checked':''} ${dis} style="width:20px;height:20px"> Usaglašeno sa obje strane</label></div>
+      <div class="f"><label for="e-pct">Realizacija</label><div class="rng"><input id="e-pct" type="range" min="0" max="100" step="5" value="${a.pct}" ${dis}><b id="e-pctv">${a.pct}%</b></div></div>
+      <div class="f"><label for="e-own">Odgovorno lice</label><input id="e-own" type="text" value="${esc(a.own)}" ${dis}></div>
+      <div class="f"><label for="e-due">Rok</label><input id="e-due" type="date" value="${esc(a.due)}" ${dis}></div>
+      <div class="f"><label for="e-agr">Dogovorena cijena (€)</label><input id="e-agr" type="number" min="0" step="10" value="${a.agreed??''}" ${dis}></div>
+      <div class="f"><label for="e-test">Rezultat testiranja</label><input id="e-test" type="text" value="${esc(a.test)}" ${dis}></div>
+      <div class="f full"><label for="e-note">Napomena</label><textarea id="e-note" ${dis}>${esc(a.note)}</textarea></div>
+    </div>
+    <dl class="facts"><dt>Modul</dt><dd>${esc(a.mod)||'—'}</dd><dt>Izvor</dt><dd>${esc(a.src)||'—'}</dd><dt>Tiketi (helpdesk)</dt><dd>${a.tik??'—'}</dd><dt>Procjena</dt><dd>${a.h0||a.h1?`${a.h0}–${a.h1} h · ${fmtE(a.h0*S.F.rate)}–${fmtE(a.h1*S.F.rate)}`:'Potrebno usaglasiti'}</dd><dt>Kriterijumi prihvatanja</dt><dd>${a.ac?esc(a.ac).split('; ').map(x=>'☐ '+x).join('<br>'):'Potrebno usaglasiti'}</dd></dl>
+    ${histFor(a.id)}
+    <div class="pvinfo${checked(a)?' on':''}">${checked(a)?`<b style="color:var(--ok)">✓ Provjereno</b><span>${fmtDT(a.prov)}</span><button class="btn" id="eunprov" style="margin-left:auto;min-height:36px;padding:5px 12px" ${dis}>Poništi</button>`:`<b>Čeka provjeru</b><span class="mute">„Sačuvaj“ i „Provjereno“ označavaju stavku kao provjerenu.</span>`}</div>
+    <p class="msg" id="emsg">${live?'':'Izmjene su moguće kada je aplikacija povezana sa bazom.'}</p>
+    <div class="acts"><button class="btn" id="eprov" ${dis}>Provjereno, bez izmjena</button><button class="btn pri2" id="esave" ${dis}>Sačuvaj i označi provjereno</button></div>
+    </div></div>`;
+  } else {
+    const q=S.Q.find(x=>x.id===S.open.id);if(!q){S.open=null;el.innerHTML='';return;}
+    el.innerHTML=`<div class="ov" id="ov"><div class="drawer" role="dialog" aria-modal="true" aria-label="${esc(q.id)}">
+    <div class="dh"><div style="flex:1"><b class="rid">${esc(q.id)}</b> <span class="mute">${esc(q.to)}</span><h2 style="margin-top:6px">${esc(q.t)}</h2></div><button class="x" id="cx" aria-label="Zatvori">×</button></div>
+    ${q.rel?`<p class="mute" style="margin:0">Povezano: ${esc(q.rel)}</p>`:''}
+    <div class="fields"><div class="f"><label for="q-st">Status</label><select id="q-st" ${dis}>${['Otvoreno','Odgovoreno','Zatvoreno'].map(o=>`<option ${o===q.st?'selected':''}>${o}</option>`).join('')}</select></div><div class="f"><label>Datum odgovora</label><div style="padding:10px 0">${q.date?fmtD(q.date):'—'}</div></div>
+    <div class="f full"><label for="q-ans">Odgovor</label><textarea id="q-ans" ${dis}>${esc(q.ans)}</textarea></div></div>
+    <p class="msg" id="emsg">${live?'':'Izmjene su moguće kada je aplikacija povezana sa bazom.'}</p>
+    <div class="acts"><button class="btn pri2" id="qsave" ${dis}>Sačuvaj</button></div></div></div>`;
+  }
+}
+async function saveAct(){
+  const a=S.A.find(x=>x.id===S.open.id),m=document.getElementById('emsg'),b=document.getElementById('esave');
+  const g=id=>document.getElementById(id).value;
+  const nv={osnov:g('e-os'),osnovOk:document.getElementById('e-osok').checked,st:g('e-st'),ph:g('e-ph'),pr:g('e-pr'),pct:+g('e-pct'),own:g('e-own').trim(),due:g('e-due'),agreed:g('e-agr')===''?null:+g('e-agr'),test:g('e-test').trim(),note:g('e-note').trim()};
+  const patch={};Object.keys(nv).forEach(k=>{if((a[k]??'')!==(nv[k]??'')) patch[k]=nv[k];});
+  const now=new Date().toISOString();patch.prov=now;
+  if(Object.keys(patch).length>1) patch.changedAt=now;
+  b.disabled=true;m.className='msg';m.textContent='Čuvam…';
+  try{await put('akt/'+a.id,patch);a.prov=now;renderDrawer();const m2=document.getElementById('emsg');m2.className='msg ok';m2.textContent=Object.keys(patch).length>1?'Sačuvano i označeno kao provjereno.':'Nije bilo izmjena — označeno kao provjereno.';}
+  catch(e){m.className='msg err';m.textContent='Nije sačuvano: '+errText(e);b.disabled=false;}
+}
+async function setProv(id,on){const a=S.A.find(x=>x.id===id);if(!a||!canEdit()) return;const v=on?new Date().toISOString():null;
+  try{await put('akt/'+id,{prov:v});a.prov=v;toast(on?id+' provjereno':id+' vraćeno u „čeka provjeru“');if(S.open&&S.open.id===id) renderDrawer();if(S.view!=='act') render();}catch(e){toast('Nije sačuvano: '+errText(e),1);}}
+function exportJson(){const strip=o=>{const r={...o};delete r.id;return r;};const col=a=>Object.fromEntries(a.map(x=>[x.id,strip(x)]));
+  return JSON.stringify({app:'e-KSCG Tracker',exportedAt:new Date().toISOString(),collections:{akt:col(S.A),pitanja:col(S.Q),odluke:col(S.D),postavke:{fin:clean(S.F),ugovor:{...S.Ug},dug:{...S.Dug}},rate:col(S.R)}},null,1);}
+function showExport(){const j=exportJson();const m=document.createElement('div');m.className='ov';m.id='xov';
+  const name='ekscg-tracker-'+today()+'.json';
+  m.innerHTML=`<div class="drawer" role="dialog" aria-modal="true" aria-label="Izvoz podataka"><div class="dh"><h2>Izvoz podataka</h2><button class="x" id="xcl" aria-label="Zatvori">×</button></div>
+  <p style="margin:0">Kompletna kopija svih aktivnosti, pitanja, odluka i finansija (${S.A.length} aktivnosti). Služi kao rezervna kopija i za prenos na vaš server.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri2" id="xdl">Preuzmi fajl</button><button class="btn" id="xcp">Kopiraj tekst</button></div><p class="msg" id="xmsg"></p>
+  <textarea readonly aria-label="Izvezeni podaci" style="width:100%;min-height:320px;font:12px/1.4 ui-monospace,monospace">${esc(j)}</textarea></div>`;
+  document.body.appendChild(m);const close=()=>m.remove();
+  m.addEventListener('click',e=>{if(e.target===m||e.target.closest('#xcl')) close();});
+  m.querySelector('#xdl').onclick=async()=>{const xm=m.querySelector('#xmsg');try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:name,data:j});xm.className='msg ok';xm.textContent='Fajl je sačuvan: '+name;return;}}catch(e){xm.className='msg err';xm.textContent='Preuzimanje nije uspjelo ili je otkazano — možete koristiti „Kopiraj tekst“.';return;}
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();m.querySelector('#xmsg').textContent='Ako preuzimanje nije počelo, koristite „Kopiraj tekst“ i sačuvajte ga kao '+name+'.';}catch(e){m.querySelector('#xmsg').textContent='Preuzimanje nije dozvoljeno ovdje — koristite „Kopiraj tekst“.';}};
+  m.querySelector('#xcp').onclick=async()=>{const ta=m.querySelector('textarea');try{await navigator.clipboard.writeText(j);}catch(e){ta.focus();ta.select();try{document.execCommand('copy');}catch(e2){}}m.querySelector('#xmsg').className='msg ok';m.querySelector('#xmsg').textContent='Kopirano. Zalijepite u prazan fajl i sačuvajte ga kao '+name+'.';};
+}
+async function saveQ(){
+  const q=S.Q.find(x=>x.id===S.open.id),m=document.getElementById('emsg');
+  const st=document.getElementById('q-st').value,ans=document.getElementById('q-ans').value.trim();
+  const date=st!=='Otvoreno'&&!q.date?today():q.date;
+  m.className='msg';m.textContent='Čuvam…';
+  try{await put('pitanja/'+q.id,{st,ans,date});m.className='msg ok';m.textContent='Sačuvano.';}
+  catch(e){m.className='msg err';m.textContent='Nije sačuvano: '+errText(e);}
+}
+async function saveD(id,patch){
+  const d=S.D.find(x=>x.id===id);const p={...patch};if(p.st&&p.st!=='Otvoreno'&&!d.date) p.date=today();
+  if(Object.keys(p).every(k=>d[k]===p[k])) return;
+  try{await put('odluke/'+id,p);}catch(e){alertMsg('Odluka nije sačuvana: '+errText(e));}
+}
+function alertMsg(t){const b=document.createElement('div');b.className='banner err';b.textContent=t;document.getElementById('view').prepend(b);}
+let toastT=null;
+function toast(msg,err){const el=document.getElementById('toast');el.textContent=msg;el.className='toast on'+(err?' err':'');clearTimeout(toastT);toastT=setTimeout(()=>{el.className='toast';},err?4000:1600);}
+const clean=o=>{const r={};Object.keys(o||{}).forEach(k=>{if(k!=='pkgs'&&k!=='id') r[k]=o[k];});return r;};
+async function saveDoc(path,cur,patch){
+  if(!canEdit()){toast('Izmjene su moguće kada je aplikacija povezana sa bazom.',1);return;}
+  Object.assign(cur,patch);try{await S.db.doc(path).set({...clean(cur),changedAt:new Date().toISOString()});toast('Sačuvano');}
+  catch(e){toast('Nije sačuvano: '+errText(e),1);}
+}
+async function saveFin(kind,val){return saveDoc('postavke/fin',S.F,{[kind]:val});}
+async function putT(path,patch){if(!canEdit()){toast('Izmjene su moguće kada je aplikacija povezana sa bazom.',1);return;}try{await put(path,patch);toast('Sačuvano');}catch(e){toast('Nije sačuvano: '+errText(e),1);}}
+const valOf=el=>el.dataset.b?el.checked:el.dataset.n?(el.value===''?null:+el.value):el.type==='text'||el.tagName==='TEXTAREA'?el.value.trim():el.value;
+const nextR=()=>{const n=S.R.map(r=>+String(r.id).slice(1)).filter(x=>!isNaN(x));return 'R'+String((n.length?Math.max(...n):0)+1).padStart(3,'0');};
+function addMonths(iso,k){const [y,m,d]=iso.split('-').map(Number);const last=new Date(y,m-1+k+1,0).getDate();const dt=new Date(y,m-1+k,Math.min(d,last));return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');}
+async function addRata(){if(!canEdit()) return toast('Izmjene su moguće kada je aplikacija povezana sa bazom.',1);
+  const last=S.R[S.R.length-1];const left=Math.max((+S.Dug.iznos||0)-S.R.reduce((x,r)=>x+(+r.iznos||0),0),0);
+  try{await S.db.doc('rate/'+nextR()).set({datum:last&&last.datum?addMonths(last.datum,1):'',iznos:Math.round(left*100)/100||(last?+last.iznos||0:0),placeno:false,datumPl:'',napomena:''});toast('Rata dodata');}catch(e){toast('Nije dodato: '+errText(e),1);}}
+async function genPlan(){
+  const n=+document.getElementById('g-n').value,d0=document.getElementById('g-d').value,tot=+S.Dug.iznos||0;
+  if(!tot) return toast('Prvo unesite ukupan iznos duga.',1);
+  if(!(n>=1&&n<=60)) return toast('Upišite broj rata (1–60).',1);
+  if(!d0) return toast('Izaberite datum prve rate.',1);
+  const base=Math.floor(tot/n*100)/100;let acc=0;
+  try{for(let i=0;i<n;i++){const iz=i<n-1?base:Math.round((tot-acc)*100)/100;acc+=iz;await S.db.doc('rate/R'+String(i+1).padStart(3,'0')).set({datum:addMonths(d0,i),iznos:iz,placeno:false,datumPl:'',napomena:''});}toast('Napravljeno '+n+' rata');}
+  catch(e){toast('Plan nije sačuvan: '+errText(e),1);}
+}
+async function delRata(id){if(!canEdit()) return;try{await S.db.doc('rate/'+id).delete();toast('Rata obrisana');}catch(e){toast('Nije obrisano: '+errText(e),1);}}
+function nextId(prefix){const n=S.A.filter(a=>a.id.startsWith(prefix)).map(a=>+a.id.slice(prefix.length)).filter(x=>!isNaN(x));return prefix+String((n.length?Math.max(...n):0)+1).padStart(2,'0');}
+const PREF={'A – Ispravke':'EK-A','B – Optimizacija':'EK-B','C – Nadogradnje':'EK-C','D – Nove funkcionalnosti':'EK-D','Usaglasiti':'EK-H'};
+function renderNew(){
+  const el=document.getElementById('drawer');const opt=a=>a.map(o=>`<option>${esc(o)}</option>`).join('');
+  el.innerHTML=`<div class="ov" id="ov"><div class="drawer" role="dialog" aria-modal="true" aria-label="Nova aktivnost"><div class="dh"><h2>Nova aktivnost</h2><button class="x" id="cx" aria-label="Zatvori">×</button></div>
+  <div class="fields"><div class="f full"><label for="n-t">Naziv</label><input id="n-t" type="text" placeholder="Kratko: šta treba uraditi"></div>
+  <div class="f"><label for="n-cat">Kategorija</label><select id="n-cat">${opt(CATS)}</select></div><div class="f"><label>ID</label><div id="n-id" style="padding:10px 0;font-weight:700"></div></div>
+  <div class="f"><label for="n-pr">Hitnost</label><select id="n-pr">${PRIS.map(o=>`<option value="${o}" ${o==='P2'?'selected':''}>${esc(prl(o))}</option>`).join('')}</select></div><div class="f"><label for="n-ph">Faza</label><select id="n-ph">${PHASES.map(o=>`<option ${o==='Usaglasiti'?'selected':''}>${o}</option>`).join('')}</select></div>
+  <div class="f full"><label for="n-os">Osnov realizacije</label><select id="n-os">${OSN.map(o=>`<option value="${o[0]}" ${o[0]==='Usaglasiti'?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+  <div class="f"><label for="n-mod">Modul</label><input id="n-mod" type="text"></div><div class="f"><label for="n-src">Izvor</label><input id="n-src" type="text" placeholder="npr. Sastanak 5.12.2026"></div>
+  <div class="f full"><label for="n-note">Opis / napomena</label><textarea id="n-note"></textarea></div></div>
+  <p class="msg" id="emsg"></p><div class="acts"><button class="btn pri2" id="nsave">Dodaj aktivnost</button></div></div></div>`;
+  const upd=()=>{document.getElementById('n-id').textContent=nextId(PREF[document.getElementById('n-cat').value]);};upd();document.getElementById('n-cat').addEventListener('change',upd);document.getElementById('n-t').focus();
+}
+async function saveNew(){
+  const g=id=>document.getElementById(id).value.trim(),m=document.getElementById('emsg');
+  if(!g('n-t')){m.className='msg err';m.textContent='Upišite naziv.';return;}
+  const id=nextId(PREF[g('n-cat')]);
+  const doc={osnov:g('n-os'),osnovOk:false,t:g('n-t'),cat:g('n-cat'),pr:g('n-pr'),ph:g('n-ph'),st:'Prijavljeno programerima',pct:0,own:'',due:'',tik:null,h0:null,h1:null,agreed:null,src:g('n-src'),mod:g('n-mod'),ac:'',test:'',note:g('n-note'),changedAt:new Date().toISOString()};
+  m.className='msg';m.textContent='Dodajem…';
+  try{const ex=await S.db.doc('akt/'+id).get();if(ex.exists) throw {message:'ID '+id+' već postoji, pokušajte ponovo.'};await S.db.doc('akt/'+id).set(doc);S.open={kind:'a',id};renderDrawer();}
+  catch(e){m.className='msg err';m.textContent='Nije dodato: '+errText(e);}
+}
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-open],[data-q],a');if(!t) {return;}
+  if(t.id==='ov'&&e.target===t){S.open=null;renderDrawer();return;}
+  if(t.dataset.v){S.view=t.dataset.v;S.open=null;try{localStorage.setItem('ekscg-app-view',S.view);}catch(err){}render();document.getElementById('main').scrollTop=0;return;}
+  if(t.dataset.go){S.view=t.dataset.go;if(t.dataset.go==='act'){S.flt={grp:'Sve',cat:'',pr:'',ph:'',st:'',os:'',pv:'',q:''};(t.dataset.f||'').split('|').filter(Boolean).forEach(kv=>{const i=kv.indexOf(':');const k=kv.slice(0,i),val=kv.slice(i+1);if(k==='grp')S.flt.grp=val;else S.flt[k]=val;});}render();return;}
+  if(t.dataset.open){S.open={kind:'a',id:t.dataset.open};renderDrawer();return;}
+  if(t.dataset.q){S.open={kind:'q',id:t.dataset.q};renderDrawer();return;}
+  if(t.dataset.grp){S.flt.grp=t.dataset.grp;render();return;}
+  if(t.dataset.qf){S.qf=t.dataset.qf;render();return;}
+  if(t.dataset.dst){const [id,st]=t.dataset.dst.split('|');saveD(id,{st});return;}
+  if(t.id==='clr'){S.flt={grp:'Sve',cat:'',pr:'',ph:'',st:'',os:'',pv:'',q:''};render();return;}
+  if(t.id==='cx'){S.open=null;renderDrawer();return;}
+  if(t.id==='esave'){saveAct();return;}
+  if(t.id==='exp'){showExport();return;}
+  if(t.dataset.prov){const a=S.A.find(x=>x.id===t.dataset.prov);setProv(t.dataset.prov,!checked(a));return;}
+  if(t.id==='eprov'){setProv(S.open.id,true);return;}
+  if(t.id==='eunprov'){setProv(S.open.id,false);return;}
+  if(t.id==='newround'){if(!S.confirmRound){S.confirmRound=true;render();setTimeout(()=>{if(S.confirmRound){S.confirmRound=false;render();}},5000);return;}S.confirmRound=false;saveFin('krugOd',new Date().toISOString()).then(render);return;}
+  if(t.id==='qsave'){saveQ();return;}
+  if(t.id==='newa'){S.open={kind:'new'};renderNew();return;}
+  if(t.id==='nsave'){saveNew();return;}
+  if(t.id==='r-add'){addRata();return;}
+  if(t.id==='g-go'){genPlan();return;}
+  if(t.dataset.rdel){delRata(t.dataset.rdel);return;}
+});
+document.getElementById('drawer').addEventListener('click',e=>{if(e.target.id==='ov'){S.open=null;renderDrawer();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.open){S.open=null;renderDrawer();}if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.q){S.open={kind:'q',id:e.target.dataset.q};renderDrawer();}});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){S.flt.q=e.target.value;const pos=e.target.selectionStart;render();const i=document.getElementById('q');i.focus();i.setSelectionRange(pos,pos);}
+  if(e.target.id==='e-pr'){const h=document.getElementById('e-prd');if(h) h.textContent=PRD[e.target.value]||PRD.Usaglasiti;}
+  if(e.target.id==='e-pct'){document.getElementById('e-pctv').textContent=e.target.value+'%';}
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset.flt){S.flt[e.target.dataset.flt]=e.target.value;render();}
+  if(e.target.dataset.dtext){saveD(e.target.dataset.dtext,{dec:e.target.value.trim()});}
+  const el=e.target;
+  if(el.id==='pkg') saveFin('pkg',el.value);
+  if(el.id==='rate'&&el.value!=='') saveFin('rate',+el.value);
+  if(el.dataset.ug) saveDoc('postavke/ugovor',S.Ug,{[el.dataset.ug]:valOf(el)});
+  if(el.dataset.dug) saveDoc('postavke/dug',S.Dug,{[el.dataset.dug]:valOf(el)});
+  if(el.dataset.pk) saveDoc('postavke/fin',S.F,{[el.dataset.pk]:valOf(el)});
+  if(el.dataset.r){const [id,f]=el.dataset.r.split('|');const v=valOf(el);const p={[f]:v};if(f==='placeno'&&v){const r=S.R.find(x=>x.id===id);if(r&&!r.datumPl) p.datumPl=today();}putT('rate/'+id,p);}
+  if(el.dataset.ap){const [id,f]=el.dataset.ap.split('|');putT('akt/'+id,{[f]:valOf(el),changedAt:new Date().toISOString()});}
+});
+/* ---------- self-hosted data layer (vaš server) ---------- */
+S.log=[];const logKeys=new Set();
+async function apiF(method,url,body){
+  let r;try{r=await fetch(url,{method,credentials:'same-origin',headers:body!==undefined?{'Content-Type':'application/json'}:{},body:body!==undefined?JSON.stringify(body):undefined});}
+  catch(e){throw {code:'unavailable',message:'Server nije dostupan.'};}
+  let j={};try{j=await r.json();}catch(e){}
+  if(r.status===401&&url!=='/api/login'){showLogin(j.noUsers?'Na serveru još nema korisnika. Administrator ih dodaje komandom: node server.js user add <ime> admin':'');throw {code:'unauthenticated',message:'Prijava je istekla, prijavite se ponovo.'};}
+  if(!r.ok) throw {code:j.code||'error',message:j.error||('Greška '+r.status)};
+  return j;
+}
+function addLog(e){const k=e.ts+'|'+e.user+'|'+e.col+'|'+e.id;if(logKeys.has(k)) return;logKeys.add(k);S.log.push(e);if(S.view==='hist') liveRender();if(S.open&&S.open.id===e.id&&document.getElementById('hlist')) document.getElementById('hlist').outerHTML=histFor(e.id);}
+async function loadLog(){try{const j=await apiF('GET','/api/log?limit=3000');S.log=[];logKeys.clear();j.log.forEach(addLog);if(S.view==='hist') liveRender();}catch(e){}}
+function makeDb(){
+  const store={},subs=[];let ready=false;
+  const ds=(c,id)=>{const r=store[c]&&store[c][id];return {id,exists:!!r,data:()=>r?JSON.parse(JSON.stringify(r.data)):undefined};};
+  const cs=c=>({docs:Object.keys(store[c]||{}).map(id=>ds(c,id)),metadata:{fromCache:false}});
+  const fire=(c,id)=>subs.slice().forEach(s=>{if(s.c!==c) return;if(s.id==null) s.cb(cs(c));else if(id==null||s.id===id) s.cb(ds(c,s.id));});
+  const apply=m=>{if(!m||!m.col) return;store[m.col]=store[m.col]||{};const cur=store[m.col][m.id];
+    if(m.log) addLog(m.log);
+    if(m.deleted){if(!cur) return;delete store[m.col][m.id];}
+    else{if(cur&&cur.version>=m.version) return;store[m.col][m.id]={data:m.data,version:m.version};}
+    S.loadedAt=new Date();fire(m.col,m.id);};
+  async function load(){const j=await apiF('GET','/api/data');
+    ['akt','pitanja','odluke','postavke','rate'].forEach(c=>{store[c]={};const src=j.data[c]||{};for(const id in src) store[c][id]={data:src[id].data,version:src[id].version};});
+    ready=true;S.err='';S.loadedAt=new Date();Object.keys(store).forEach(c=>fire(c,null));}
+  function live(){const es=new EventSource('/api/events');let first=true;
+    es.onopen=()=>{if(!first){load().then(loadLog).catch(()=>{});}first=false;if(S.err){S.err='';render();}};
+    es.onerror=()=>{if(es.readyState===2){S.err='Veza sa serverom je prekinuta. Osvježite stranicu.';render();}};
+    es.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m.reload){load().then(loadLog).catch(()=>{});return;}if(m.logOnly){addLog(m.log);return;}apply(m);};}
+  const w=(c,id,op,data)=>apiF('PUT','/api/doc/'+c+'/'+id,{op,data}).then(apply);
+  return {start:async()=>{await load();live();},
+    collection:c=>({onSnapshot:(cb)=>{const s={c,id:null,cb};subs.push(s);if(ready) cb(cs(c));return ()=>{const i=subs.indexOf(s);if(i>=0) subs.splice(i,1);};}}),
+    doc:p=>{const [c,id]=p.split('/');return {onSnapshot:(cb)=>{const s={c,id,cb};subs.push(s);if(ready) cb(ds(c,id));return ()=>{const i=subs.indexOf(s);if(i>=0) subs.splice(i,1);};},
+      get:async()=>ds(c,id),set:d=>w(c,id,'set',d),update:d=>w(c,id,'update',d),delete:()=>w(c,id,'delete')};}};
+}
+/* ---------- prijava ---------- */
+function showLogin(msg){
+  let el=document.getElementById('login');if(!el){el=document.createElement('div');el.id='login';document.body.appendChild(el);}
+  const logo=(document.querySelector('.brand img')||{}).src||'';
+  el.className='loginov';
+  el.innerHTML=`<form class="logincard" id="lf"><img src="${logo}" width="72" height="72" alt="KSCG"><h1>e-KSCG Tracker</h1><p class="mute" style="margin:0 0 6px">Plan razvoja platforme 2026/2027</p>
+   <div class="f"><label for="lu">Korisničko ime</label><input id="lu" type="text" autocomplete="username" autocapitalize="none" required></div>
+   <div class="f"><label for="lp">Lozinka</label><input id="lp" type="password" style="border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px;min-height:44px;background:var(--card)" autocomplete="current-password" required></div>
+   <p class="msg err" id="lmsg" role="alert">${esc(msg||'')}</p><button class="btn pri2" type="submit" style="width:100%">Prijava</button></form>`;
+  const f=document.getElementById('lf');setTimeout(()=>{const u=document.getElementById('lu');if(u) u.focus();},50);
+  f.onsubmit=async e=>{e.preventDefault();const m=document.getElementById('lmsg'),b=f.querySelector('button');b.disabled=true;m.textContent='';
+    try{await apiF('POST','/api/login',{user:document.getElementById('lu').value.trim(),pass:document.getElementById('lp').value});location.reload();}
+    catch(x){m.textContent=x.message||'Prijava nije uspjela.';b.disabled=false;}};
+}
+async function logout(){try{await apiF('POST','/api/logout',{});}catch(e){}location.reload();}
+const ROLEL={admin:'administrator',edit:'izmjene',view:'samo pregled'};
+function meLine(){return S.me?`<div class="me">Prijavljeni: <b>${esc(S.me.user)}</b> (${ROLEL[S.me.role]||S.me.role})<br><button class="lnk" data-v="nalog">${S.me.role==='admin'?'Nalog i korisnici':'Moj nalog'}</button> · <button class="lnk" id="logout">Odjava</button></div>`:'';}
+function footer(){return S.me?`<div class="mobfoot">Prijavljeni: <b>${esc(S.me.user)}</b> · <button class="lnk" data-v="nalog">${S.me.role==='admin'?'Korisnici':'Nalog'}</button> · <button class="lnk" id="logout2">Odjava</button>${S.mode==='live'?' · <button class="lnk" id="exp2">Izvoz podataka</button>':''}</div>`:'';}
+/* ---------- uvoz u praznu bazu ---------- */
+function importBox(){
+  if(!S.me) return '';
+  if(S.me.role!=='admin') return `<div class="banner">Baza na serveru je prazna. Administrator treba da uveze podatke.</div>`;
+  return `<section class="card"><h3>Prvo pokretanje: uvoz podataka</h3><p style="margin:0 0 12px">Baza na serveru je prazna. U claude.ai verziji Trackera kliknite „Izvoz podataka“ (lijevo dolje), sačuvajte fajl i ovdje ga izaberite.</p>
+   <div class="bar2"><input type="file" id="impf" accept=".json,application/json"><button class="btn pri2" id="impgo">Uvezi podatke</button></div><p class="msg" id="impmsg"></p></section>`;
+}
+async function doImport(){const f=document.getElementById('impf').files[0],m=document.getElementById('impmsg');if(!f){m.className='msg err';m.textContent='Izaberite fajl.';return;}
+  try{const j=JSON.parse(await f.text());if(!j.collections) throw {message:'Ovo nije izvoz Trackera.'};const r=await apiF('POST','/api/import',j);m.className='msg ok';m.textContent='Uvezeno '+r.n+' zapisa.';}
+  catch(e){m.className='msg err';m.textContent='Uvoz nije uspio: '+(e.message||'neispravan fajl.');}}
+/* ---------- nalog i korisnici ---------- */
+async function loadUsers(){if(!S.me||S.me.role!=='admin') return;try{const j=await apiF('GET','/api/users');S.users=j.users;if(S.view==='nalog') render();}catch(e){}}
+function vNalog(){
+  const adm=S.me&&S.me.role==='admin';const U=S.users||[];
+  const rsel=(n,r,dis)=>`<select data-ur="${esc(n)}" aria-label="Uloga za ${esc(n)}" ${dis?'disabled':''}>${['admin','edit','view'].map(x=>`<option value="${x}" ${x===r?'selected':''}>${ROLEL[x]}</option>`).join('')}</select>`;
+  return `<div class="head"><div><h1>${adm?'Nalog i korisnici':'Moj nalog'}</h1><p>Prijavljeni ste kao <b>${esc(S.me?S.me.user:'')}</b> (${ROLEL[S.me?S.me.role:'']||''}).</p></div></div>
+  <section class="card"><h3>Promjena lozinke</h3><div class="fields">
+   <div class="f"><label for="pw0">Trenutna lozinka</label><input id="pw0" type="password" autocomplete="current-password" class="pwi"></div><div></div>
+   <div class="f"><label for="pw1">Nova lozinka (najmanje 10 znakova)</label><input id="pw1" type="password" autocomplete="new-password" class="pwi"></div>
+   <div class="f"><label for="pw2">Ponovite novu lozinku</label><input id="pw2" type="password" autocomplete="new-password" class="pwi"></div></div>
+   <div class="bar2" style="margin-top:14px"><button class="btn pri2" id="pwgo">Promijeni lozinku</button><p class="msg" id="pwmsg"></p></div></section>
+  ${adm?`<section class="card"><h3>Korisnici<span class="sub">${U.length} naloga</span></h3>
+   <p class="hint" style="margin:-6px 0 12px">Administrator: sve, uključujući korisnike i uvoz · Izmjene: mijenja plan · Samo pregled: vidi sve, ne mijenja ništa.</p>
+   <div class="tblw" style="box-shadow:none;border:1px solid var(--line)"><table class="tbl etbl"><thead><tr><th>Korisnik</th><th>Uloga</th><th>Nova lozinka</th><th></th></tr></thead><tbody>
+   ${U.map(u=>`<tr><td data-l="Korisnik"><b>${esc(u.name)}</b>${u.name===S.me.user?' <span class="mute">(vi)</span>':''}</td><td data-l="Uloga">${rsel(u.name,u.role,u.name===S.me.user)}</td>
+    <td data-l="Nova lozinka"><div class="bar2"><input type="password" class="ed pwi" data-up="${esc(u.name)}" placeholder="postavi novu" autocomplete="new-password" style="max-width:200px"><button class="btn" data-upgo="${esc(u.name)}" style="min-height:38px;padding:5px 12px">Postavi</button></div></td>
+    <td>${u.name===S.me.user?'':`<button class="del" data-udel="${esc(u.name)}" title="Obriši korisnika" aria-label="Obriši ${esc(u.name)}">×</button>`}</td></tr>`).join('')}
+   </tbody></table></div>
+   <h3 style="font-size:15px;margin:20px 0 10px">Novi korisnik</h3>
+   <div class="bar2"><input type="text" id="nu-n" placeholder="Korisničko ime" autocomplete="off" autocapitalize="none" style="max-width:220px"><select id="nu-r">${['edit','view','admin'].map(x=>`<option value="${x}">${ROLEL[x]}</option>`).join('')}</select><input type="password" id="nu-p" class="pwi" placeholder="Lozinka (min. 10 znakova)" autocomplete="new-password" style="max-width:240px"><button class="btn pri2" id="nu-go">Dodaj korisnika</button></div>
+   <p class="msg" id="umsg"></p></section>`:''}`;
+}
+async function uPost(body,okMsg){const m=document.getElementById('umsg');try{await apiF('POST','/api/users',body);await loadUsers();toast(okMsg);}catch(e){if(m){m.className='msg err';m.textContent=e.message;}else toast(e.message,1);}}
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t) return;
+  if(t.dataset.v==='nalog') loadUsers();
+  if(t.id==='pwgo'){const m=document.getElementById('pwmsg'),a=document.getElementById('pw0').value,b=document.getElementById('pw1').value,c=document.getElementById('pw2').value;
+    if(b!==c){m.className='msg err';m.textContent='Nove lozinke se ne poklapaju.';return;}
+    try{await apiF('POST','/api/password',{old:a,pass:b});m.className='msg ok';m.textContent='Lozinka je promijenjena. Ostali uređaji su odjavljeni.';['pw0','pw1','pw2'].forEach(i=>document.getElementById(i).value='');}catch(x){m.className='msg err';m.textContent=x.message;}}
+  if(t.id==='nu-go'){const n=document.getElementById('nu-n').value.trim(),r=document.getElementById('nu-r').value,p=document.getElementById('nu-p').value;uPost({name:n,role:r,pass:p},'Korisnik '+n+' je dodat');}
+  if(t.dataset.upgo){const n=t.dataset.upgo,i=document.querySelector(`[data-up="${CSS.escape(n)}"]`);const u=(S.users||[]).find(x=>x.name===n);uPost({name:n,role:u.role,pass:i.value},'Lozinka za '+n+' je postavljena');}
+  if(t.dataset.udel){const n=t.dataset.udel;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Obriši?';t.style.width='auto';t.style.padding='0 10px';setTimeout(()=>{if(document.body.contains(t)){t.dataset.sure='';t.textContent='×';t.style.width='';t.style.padding='';}},4000);return;}
+    try{await apiF('DELETE','/api/users/'+encodeURIComponent(n));await loadUsers();toast('Korisnik '+n+' je obrisan');}catch(x){toast(x.message,1);}}
+});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.ur){const n=e.target.dataset.ur;uPost({name:n,role:e.target.value},'Uloga za '+n+' je promijenjena');}});
+/* ---------- istorija izmjena ---------- */
+const FL={st:'Status',pr:'Hitnost',ph:'Faza',pct:'Realizacija',own:'Odgovorno lice',due:'Rok',osnov:'Osnov',osnovOk:'Osnov usaglašen',note:'Komentar',t:'Naziv',cat:'Kategorija',mod:'Modul',ac:'Kriterijumi prihvatanja',test:'Rezultati testiranja',h0:'Sati od',h1:'Sati do',agreed:'Dogovorena cijena',prov:'Provjera',ans:'Odgovor',dec:'Odluka',to:'Kome',rel:'Veza',opt:'Opcije',who:'Ko odlučuje',date:'Datum',iznos:'Iznos',placeno:'Plaćeno',datum:'Datum',datumPl:'Datum uplate',napomena:'Napomena',mjesecno:'Mjesečni iznos',aws:'Trošak AWS',porez:'Porezi',obuhvata:'Šta obuhvata',neobuhvata:'Šta ne obuhvata',broj:'Broj',od:'Važi od',do:'Važi do',potpisan:'Potpisan',rate:'Satnica',pkg:'Paket',krugOd:'Novi krug provjere',src:'Izvor',tik:'Helpdesk tiketi',opis:'Opis',sati:'Uključeni sati',stOld:'Stari status',uloga:'Uloga',lozinka:'Lozinka'};
+const COLL={korisnici:'Korisnik',akt:'Aktivnost',pitanja:'Pitanje',odluke:'Odluka',postavke:'Podešavanja',rate:'Rata'};
+function fv(k,v){if(v===null||v===undefined||v==='') return '—';if(typeof v==='boolean') return v?'da':'ne';
+  if(k==='pr') return prl(v);if(k==='osnov') return osnL(v);if(k==='pct') return v+'%';if(k==='due'||k==='datum'||k==='datumPl'||k==='od'||k==='do') return fmtD(String(v));
+  if(k==='krugOd') return fmtDT(v);let s=typeof v==='object'?JSON.stringify(v):String(v);return s.length>90?s.slice(0,88)+'…':s;}
+function chText(e){
+  if(e.op==='import') return 'Uvoz podataka ('+((e.ch.dokumenata||[])[1]||0)+' zapisa)';
+  if(e.op==='delete') return 'Obrisano';
+  const parts=Object.entries(e.ch||{}).filter(([k])=>k!=='stOld').map(([k,[a,b]])=>{
+    if(k==='prov') return b?'<b>označeno kao provjereno</b>':'provjera poništena';
+    return `<b>${esc(FL[k]||k)}</b>: ${a===null||a===undefined||a===''?'':`<s class="mute">${esc(fv(k,a))}</s> → `}${esc(fv(k,b))}`;});
+  return (e.op==='create'?'<b>Dodato.</b> ':'')+(parts.join(' · ')||'bez izmjena');
+}
+const tm=iso=>{const d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+const dayL=iso=>{const d=new Date(iso),t=new Date(),y=new Date(Date.now()-864e5);const k=x=>x.toDateString();return k(d)===k(t)?'Danas':k(d)===k(y)?'Juče':String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();};
+function idLink(e){if(e.col==='*') return '';if(e.col==='korisnici') return `<span class="hid">Korisnik ${esc(e.id)}</span>`;if(e.col==='akt') return `<button class="hid" data-open="${esc(e.id)}">${esc(e.id)}</button>`;if(e.col==='pitanja') return `<button class="hid" data-q="${esc(e.id)}">${esc(e.id)}</button>`;return `<span class="hid">${esc(COLL[e.col]||e.col)}${e.id&&e.id!=='*'?' '+esc(e.id):''}</span>`;}
+function vHist(){
+  const f=S.hf||(S.hf={u:'',q:''});const usersL=[...new Set(S.log.map(e=>e.user))].sort();
+  const q=(f.q||'').toLowerCase();
+  const l=S.log.filter(e=>(!f.u||e.user===f.u)&&(!q||(e.id+' '+((S.A.find(a=>a.id===e.id)||{}).t||'')).toLowerCase().includes(q))).slice(-400).reverse();
+  let last='';const rows=l.map(e=>{const d=dayL(e.ts);const h=d!==last?`<div class="hday">${d}</div>`:'';last=d;const a=e.col==='akt'?S.A.find(x=>x.id===e.id):null;
+    return `${h}<div class="hrow"><span class="ht">${tm(e.ts)}</span><span class="hu">${esc(e.user)}</span><div class="hb2">${idLink(e)}${a?` <span class="mute">${esc(a.t)}</span>`:''}<div class="hc">${chText(e)}</div></div></div>`;}).join('');
+  return `${banner()}<div class="head"><div><h1>Istorija izmjena</h1><p>Ko je, kada i šta promijenio. Najnovije je na vrhu.</p></div><span class="count">${S.log.length} izmjena ukupno</span></div>
+  <div class="bar2"><select id="hfu" aria-label="Korisnik"><option value="">Svi korisnici</option>${usersL.map(u=>`<option ${f.u===u?'selected':''}>${esc(u)}</option>`).join('')}</select><input type="search" id="hfq" placeholder="Traži po ID-u ili nazivu" value="${esc(f.q||'')}"></div>
+  <div class="card" style="padding:8px 20px">${rows||'<div class="empty">Još nema zabilježenih izmjena.</div>'}${l.length===400?'<p class="mute" style="font-size:13px">Prikazano je posljednjih 400 izmjena.</p>':''}</div>`;
+}
+function histFor(id){const l=S.log.filter(e=>e.id===id&&e.col==='akt').slice(-12).reverse();
+  return `<div id="hlist"><h3 style="font-size:15px;margin:6px 0 8px">Istorija izmjena</h3>${l.length?l.map(e=>`<div class="hrow small"><span class="ht">${dayL(e.ts)} ${tm(e.ts)}</span><span class="hu">${esc(e.user)}</span><div class="hc">${chText(e)}</div></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">Nema izmjena od prelaska na server.</p>'}</div>`;}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t) return;
+  if(t.id==='logout'||t.id==='logout2') logout();if(t.id==='exp2') showExport();if(t.id==='impgo') doImport();});
+document.addEventListener('input',e=>{if(e.target.id==='hfq'){S.hf.q=e.target.value;const p=e.target.selectionStart;render();const i=document.getElementById('hfq');i.focus();i.setSelectionRange(p,p);}});
+document.addEventListener('change',e=>{if(e.target.id==='hfu'){S.hf.u=e.target.value;render();}});
+render();
+(async()=>{try{const me=await apiF('GET','/api/me');S.me=me;S.canWrite=me.role!=='view';const d=makeDb();S.db=d;connect();await d.start();loadLog();loadUsers();}
+  catch(e){if(e.code!=='unauthenticated'){S.err=e.message||'Server nije dostupan.';render();}}})();
+
+}
+</script>
+</body>
+</html>

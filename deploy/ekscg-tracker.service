@@ -1,0 +1,22 @@
+[Unit]
+Description=e-KSCG Project Tracker
+After=network.target
+
+[Service]
+Type=simple
+User=tracker
+Group=tracker
+WorkingDirectory=/opt/ekscg-tracker
+ExecStart=/usr/bin/node /opt/ekscg-tracker/server.js
+Environment=PORT=3087
+Environment=HOST=127.0.0.1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/ekscg-tracker/data
+
+[Install]
+WantedBy=multi-user.target
