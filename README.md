@@ -12,7 +12,7 @@ Aplikacija za praćenje plana razvoja platforme e-KSCG 2026/2027:
 
 | Fajl | Namjena |
 |---|---|
-| `server.js` | server (Node.js, bez dodatnih paketa) |
+| `server.js`, `package.json` | server (Node.js 18+, bez dodatnih paketa); radi i kao Hostinger „Node.js web app“ |
 | `public/` | aplikacija (jedna stranica) |
 | `Dockerfile` | pravljenje Docker slike |
 | `docker-compose.yml` | pokretanje na serveru (sluša samo na `127.0.0.1:3087`; domen i HTTPS daje postojeći web server) |

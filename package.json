@@ -1,0 +1,14 @@
+{
+  "name": "ekscg-tracker",
+  "version": "1.0.0",
+  "description": "e-KSCG Project Tracker – plan razvoja platforme e-KSCG 2026/2027",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {}
+}

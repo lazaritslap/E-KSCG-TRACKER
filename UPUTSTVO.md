@@ -26,6 +26,42 @@ Ovo je ista aplikacija kao na claude.ai, ali radi na vašem serveru i domenu:
 
 ---
 
+## Najjednostavnije: Hostinger „Node.js web app“ (Websites → Add website)
+
+Ako u hPanelu pri kreiranju sajta imate opciju **Node.js web app** (na planovima Business i Cloud), ovo je najlakši put. Aplikacija se dodaje kao **novi, zaseban sajt** i ne dira postojeće sajtove. Korake 0–3 ispod tada preskačete.
+
+1. hPanel → **Websites** → **Add Website** → **Node.js web app**.
+2. Izaberite **domen ili poddomen**, na primjer `tracker.vasdomen.me`.
+3. Izaberite **GitHub** → povežite nalog → repozitorijum `lazaritslap/E-KSCG-TRACKER`, grana `main`.
+4. Podešavanja builda:
+
+   | Polje | Vrijednost |
+   |---|---|
+   | Framework | Express ili Other |
+   | Node.js verzija | 20 ili 22 |
+   | Entry file | `server.js` |
+   | Build command | prazno (ili `npm install`) |
+   | Output directory | prazno |
+
+5. **Environment variables**, dodajte dvije promjenljive:
+
+   | Promjenljiva | Vrijednost |
+   |---|---|
+   | `ADMIN_USER` | vaše korisničko ime |
+   | `ADMIN_PASSWORD` | privremena lozinka od najmanje 10 znakova |
+
+6. Kliknite **Deploy**. Kad se završi, nastavite od **Koraka 4** (prva prijava i prenos podataka).
+
+**Kako to radi:**
+- **Podaci:** baza se čuva u folderu `~/domains/<vaš domen>/ekscg-tracker-data`, van foldera koje Hostinger briše pri svakom deploy-u. Poslije prvog ažuriranja provjerite da su podaci ostali, i povremeno napravite „Izvoz podataka“ kao kopiju.
+- **Nove verzije:** svaka izmjena na GitHub-u automatski se postavlja na sajt.
+- **Neaktivnost:** aplikacija se gasi kad niko ne pristupa, pa prvo otvaranje poslije pauze traje sekundu-dvije duže.
+- **Izmjene drugih korisnika:** ako hosting ne propušta prijenos uživo, izmjene drugih se pojavljuju najkasnije za 60 sekundi.
+
+Ako opciju **Node.js web app** nemate (npr. na VPS-u), koristite korake ispod.
+
+---
+
 ## Korak 0 – Provjera servera (samo čitanje, ništa se ne mijenja)
 
 Povežite se na server (`ssh root@IP_SERVERA`) i pokrenite:

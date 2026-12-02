@@ -715,9 +715,12 @@ function makeDb(){
     ready=true;S.err='';S.loadedAt=new Date();Object.keys(store).forEach(c=>fire(c,null));}
   function live(){const es=new EventSource('/api/events');let first=true;
     es.onopen=()=>{if(!first){load().then(loadLog).catch(()=>{});}first=false;if(S.err){S.err='';render();}};
-    es.onerror=()=>{if(es.readyState===2){S.err='Veza sa serverom je prekinuta. Osvježite stranicu.';render();}};
+    es.onerror=()=>{};
     es.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m.reload){load().then(loadLog).catch(()=>{});return;}if(m.logOnly){addLog(m.log);return;}apply(m);};}
   const w=(c,id,op,data)=>apiF('PUT','/api/doc/'+c+'/'+id,{op,data}).then(apply);
+  // rezervna sinhronizacija: ako hosting baferuje ili prekida prijenos uživo, podaci se osvježavaju svakih 60 s i pri povratku na karticu
+  const resync=()=>{if(document.visibilityState==='visible'&&!busy()) load().then(loadLog).catch(()=>{});};
+  setInterval(resync,60000);document.addEventListener('visibilitychange',resync);
   return {start:async()=>{await load();live();},
     collection:c=>({onSnapshot:(cb)=>{const s={c,id:null,cb};subs.push(s);if(ready) cb(cs(c));return ()=>{const i=subs.indexOf(s);if(i>=0) subs.splice(i,1);};}}),
     doc:p=>{const [c,id]=p.split('/');return {onSnapshot:(cb)=>{const s={c,id,cb};subs.push(s);if(ready) cb(ds(c,id));return ()=>{const i=subs.indexOf(s);if(i>=0) subs.splice(i,1);};},

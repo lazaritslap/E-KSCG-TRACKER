@@ -16,10 +16,13 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ROOT = __dirname;
-const DATA = process.env.DATA_DIR || path.join(ROOT, 'data');
+// Podaci: DATA_DIR ako je zadat; na Hostinger Web App hostingu (hbuilds/) van foldera koji se briše pri svakom deploy-u;
+// inače folder data/ pored server.js.
+const DATA = process.env.DATA_DIR || (ROOT.includes(path.sep + 'hbuilds' + path.sep) ? path.join(ROOT.split(path.sep + 'hbuilds' + path.sep)[0], 'ekscg-tracker-data') : path.join(ROOT, 'data'));
 const PUB = path.join(ROOT, 'public');
-const PORT = +process.env.PORT || 3080;
-const HOST = process.env.HOST || '127.0.0.1';
+const PORT_RAW = process.env.PORT || '3080';
+const PORT = /^\d+$/.test(PORT_RAW) ? +PORT_RAW : PORT_RAW;            // broj ili putanja do socket-a (npr. LiteSpeed/Passenger)
+const HOST = process.env.HOST || (process.env.PORT ? undefined : '127.0.0.1');
 const F_DB = path.join(DATA, 'db.json');
 const F_USERS = path.join(DATA, 'users.json');
 const F_SESS = path.join(DATA, 'sessions.json');
@@ -269,8 +272,8 @@ else {
     if (u.pathname.startsWith('/api/')) api(req, res, u.pathname, u.searchParams).catch(e => { console.error(e); send(res, 500, { error: 'Greška na serveru.' }); });
     else if (req.method === 'GET' || req.method === 'HEAD') serveStatic(req, res, decodeURIComponent(u.pathname));
     else { res.writeHead(405); res.end(); }
-  }).listen(PORT, HOST, () => {
-    console.log(`e-KSCG Tracker radi na http://${HOST}:${PORT}`);
+  }).listen(...(typeof PORT === 'number' && HOST ? [PORT, HOST] : [PORT]), () => {
+    console.log(`e-KSCG Tracker radi na ${typeof PORT === 'number' ? 'http://' + (HOST || '0.0.0.0') + ':' + PORT : PORT} · podaci: ${DATA}`);
     if (!Object.keys(users).length) console.log('UPOZORENJE: nema korisnika. Dodajte administratora: node server.js user add <ime> admin');
   });
 }
